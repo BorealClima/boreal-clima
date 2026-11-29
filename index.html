@@ -55,7 +55,7 @@ section.card h2 .right{margin-left:auto}
 .grid .wide{grid-column:1/-1}
 .f{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--muted)}
 .f .req{color:var(--danger)}
-input[type=text],input[type=tel],input[type=email],input[type=password],input[type=date],input[type=time],input[type=number],input[type=search],select,textarea{
+input[type=text],input[type=tel],input[type=email],input[type=password],input[type=date],input[type=time],input[type=number],input[type=search],input[type=url],select,textarea{
   width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:11px;background:#fff;padding:11px 13px;font-size:17px;font-weight:500;color:var(--text);outline:none;appearance:none;-webkit-appearance:none}
 select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 20px) 22px,calc(100% - 14px) 22px;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px}
 textarea{min-height:92px;resize:vertical}
@@ -911,8 +911,8 @@ body.func .adm{display:none!important}
     <button class="btn dark small" type="button" id="tmAdd" style="margin-top:8px">Adicionar pessoa</button>
   </div>
   <div class="adm" style="margin-top:20px">
-    <b style="color:var(--navy)">Backup dos clientes</b>
-    <p class="hint">Os clientes e documentos ficam guardados só neste aparelho. Faça um backup de vez em quando e guarde no Drive ou no WhatsApp.</p>
+    <b style="color:var(--navy)">Backup</b>
+    <p class="hint">Tudo já fica salvo na nuvem. O backup é uma cópia extra de segurança: clientes, orçamentos, OS, preventivas, agenda, financeiro, notas fiscais, contratos, relatórios e configurações. Guarde o arquivo no Drive ou no WhatsApp.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn line small" type="button" id="bkExport">⬇️ Exportar backup</button>
       <label class="btn line small filebtn">⬆️ Importar backup<input type="file" accept="application/json,.json" id="bkImport"></label>
@@ -927,12 +927,13 @@ body.func .adm{display:none!important}
 <!-- Nota fiscal -->
 <div class="modal" id="mNota"><div class="sheet" style="max-width:560px">
   <h3 id="notaT">Anexar nota fiscal</h3>
-  <p class="hint">Tire uma foto da nota ou escolha uma foto/PDF já salvo.</p>
+  <p class="hint">Tire uma foto da nota, escolha uma foto/PDF já salvo ou cole o link da nota fiscal. Pode usar os dois.</p>
   <div class="grid" style="margin-top:10px">
     <label class="f">Data da compra<input type="date" id="nData"></label>
     <label class="f">Valor total (R$)<input type="text" inputmode="decimal" id="nValor" placeholder="0,00"></label>
     <label class="f wide">Fornecedor / loja<input type="text" id="nForn" placeholder="Ex.: loja de refrigeração, atacado"></label>
     <label class="f wide">Observação<input type="text" id="nObs" placeholder="Ex.: material da instalação da Maria"></label>
+    <label class="f wide">🔗 Link da nota fiscal<input type="url" id="nLink" inputmode="url" placeholder="Cole aqui o link da nota (QR Code da NFC-e, e-mail da loja…)"></label>
   </div>
   <div class="addph" style="margin-top:12px">
     <label class="btn line small filebtn">📷 Tirar foto<input type="file" accept="image/*" capture="environment" id="nCam"></label>
@@ -1010,7 +1011,14 @@ body.func .adm{display:none!important}
     <label class="f wide s-serv">Ligado à OS (opcional)<select id="sOs"></select></label>
     <label class="f wide">Sai de<select id="sFonte"><option value="boreal">Caixa Boreal (normal)</option><option value="gar">Reserva de garantia (refazer serviço)</option><option value="dep">Reserva de depreciação (ferramentas)</option></select></label>
     <label class="f wide">Descrição<input type="text" id="sDesc" placeholder="Ex.: gasolina até Valinhos"></label>
+    <label class="f wide">🔗 Link da nota fiscal<input type="url" id="sLink" inputmode="url" placeholder="Cole aqui o link da nota (QR Code da NFC-e, e-mail da loja…)"></label>
   </div>
+  <div class="addph" style="margin-top:10px">
+    <label class="btn line small filebtn">📷 Foto da nota<input type="file" accept="image/*" capture="environment" id="sCam"></label>
+    <label class="btn line small filebtn">🖼️ Galeria ou PDF<input type="file" accept="image/*,application/pdf" id="sFile"></label>
+    <button class="btn line small" type="button" id="sFileDel" hidden>Remover anexo</button>
+  </div>
+  <div id="sPrev" style="margin-top:8px"></div>
   <p class="hint" id="sHint" style="margin-top:8px"></p>
   <div class="actions"><button class="btn danger" id="sDel" type="button" hidden>Excluir</button><span style="flex:1"></span><button class="btn line" data-close>Cancelar</button><button class="btn dark" id="sSave">Salvar</button></div>
 </div></div>
@@ -3325,22 +3333,26 @@ function renderDetail(){
   garBanner(s)+agCliBox(c)+
   '<div class="stats"><div>Ordens de serviço<b>'+s.os.length+'</b></div><div>Orçamentos<b>'+s.orc.length+'</b></div><div>Total em OS<b>R$ '+fmt(fat)+"</b></div></div>"+
   '<div class="filt">'+[["all","Todos ("+s.ds.length+")"],["orc","Orçamentos ("+s.orc.length+")"],["os","Ordens de serviço ("+s.os.length+")"]].concat(s.mp.length?[["mp","Preventivas ("+s.mp.length+")"]]:[]).map(([k,l])=>'<button class="chip" type="button" data-filt="'+k+'" aria-pressed="'+(docFilter===k)+'">'+l+"</button>").join("")+"</div>"+
-  (list.length?list.map(d=>{const P=d.payload||{},f=P.f||{};
+  (()=>{const card=d=>{const P=d.payload||{},f=P.f||{};
       if(d.type==="mp"){const g=P.geral;return'<div class="doc mp"><div class="dh"><span class="pill mp">PREVENTIVA</span><span class="dt">'+esc(f.eqId||"Equipamento")+'</span><span class="dd">'+br(d.data)+"</span>"+(g?'<span class="pill '+ST[g][1]+'">'+ST[g][0]+"</span>":"")+'</div><div class="ds">'+esc([f.tipo,f.btus?f.btus+" BTU/h":"",f.gas,f.marca].filter(Boolean).join(" · "))+'</div><div class="da">'+
         '<button class="btn ghost small" data-act="pdf" data-id="'+d.id+'">📄 Ver relatório</button><button class="btn line small" data-act="mpopen" data-id="'+d.id+'">✎ Abrir</button><button class="btn danger small" data-act="del" data-id="'+d.id+'">Excluir</button></div></div>'}
       const sub=[(d.svc||[]).join(" · ")||"Serviço não informado"];
-      if(d.type==="orc"&&validadeOf(d))sub.push((isExpired(d)?"venceu em ":"válido até ")+br(validadeOf(d)));if(d.type==="os"&&d.refOrc)sub.push("do orçamento Nº "+pad(d.refOrc,4));
+      if(d.type==="orc"&&validadeOf(d))sub.push((isExpired(d)?"venceu em ":"válido até ")+br(validadeOf(d)));if(d.type==="os"&&d.refOrc)sub.push("do orçamento Nº "+pad(d.refOrc,4));if(d.type==="orc"&&s.os.some(o=>o.refOrcId===d.id))sub.push("virou a OS Nº "+pad(d.osNum||d.num,4));
       const rel=orcReleased(d),canConv=d.type==="orc"&&orcHolds(d)&&d.status!=="aprovado",aceitoSemOS=d.type==="orc"&&d.status==="aprovado"&&!d.osNum;
       if(rel)sub.push(d.status==="recusado"?"não fechou: o número "+pad(d.num,4)+" foi liberado":"o número "+pad(d.num,4)+" foi liberado");
       return'<div class="doc '+d.type+(isExpired(d)?" expired":"")+'"><div class="dh"><span class="pill '+d.type+'">'+(d.type==="os"?"OS":"ORÇAMENTO")+'</span><span class="dt">'+(rel?"Sem nº":"Nº "+pad(d.num,4))+'</span><span class="dd">'+br(d.data)+"</span>"+statusPill(d)+garPill(d)+(d.avalEm?'<span class="pill ok">⭐ avaliação pedida</span>':"")+'<span class="dv">R$ '+fmt(d.total)+'</span></div><div class="ds">'+esc(sub.join(" — "))+'</div><div class="da">'+
-        '<button class="btn ghost small" data-act="pdf" data-id="'+d.id+'">📄 Ver PDF</button>'+
+        '<button class="btn ghost small" data-act="pdf" data-id="'+d.id+'">📄 Ver PDF</button>'+(d.type==="os"&&d.refOrcId&&docs.find(o=>o.id===d.refOrcId)?'<button class="btn line small" data-act="pdf" data-id="'+d.refOrcId+'">📝 Ver orçamento Nº '+pad(d.refOrc||d.num,4)+"</button>":"")+
         (canConv?'<button class="btn primary small" data-act="fechar" data-id="'+d.id+'">📅 Cliente fechou: agendar</button><button class="btn line small" data-act="conv" data-id="'+d.id+'">🔧 Virar OS agora</button>':"")+
         (aceitoSemOS?'<button class="btn dark small" data-act="conv" data-id="'+d.id+'">🔧 Virar OS</button>':"")+
         (rel?'<button class="btn primary small" data-act="redo" data-id="'+d.id+'">🔁 Refazer orçamento</button>':'<button class="btn line small" data-act="open" data-id="'+d.id+'">✎ Editar</button>')+
         (canConv?'<button class="btn line small" data-act="refuse" data-id="'+d.id+'">Não fechou</button>':"")+
         (d.type==="os"&&cfg.googleLink&&waNum(c.cliTel||f.cliTel)?'<button class="btn line small" data-act="aval" data-id="'+d.id+'">⭐ Avaliação</button>':"")+
-        '<button class="btn danger small" data-act="del" data-id="'+d.id+'">Excluir</button></div></div>'}).join("")
-    :'<div class="empty"><b>Nenhum documento aqui</b>Use os botões acima para criar um orçamento ou uma OS para este cliente.</div>')+
+        '<button class="btn danger small" data-act="del" data-id="'+d.id+'">Excluir</button></div></div>'};
+    const conv=new Set(s.os.map(d=>d.refOrcId).filter(Boolean));const main=docFilter==="all"?list.filter(d=>!(d.type==="orc"&&(conv.has(d.id)||orcReleased(d)))):list;
+    const arch=docFilter==="all"?list.filter(d=>d.type==="orc"&&orcReleased(d)&&!conv.has(d.id)):[];const hid=docFilter==="all"?list.filter(d=>d.type==="orc"&&conv.has(d.id)).length:0;
+    if(!main.length&&!arch.length)return'<div class="empty"><b>Nenhum documento aqui</b>Use os botões acima para criar um orçamento ou uma OS para este cliente.</div>';
+    return main.map(card).join("")+(arch.length?'<details class="mcat arch" style="margin-top:12px"><summary><span class="mcn">🗂 Arquivados</span><span class="mcc">'+arch.length+" orçamento"+(arch.length>1?"s":"")+' que não fecharam ou venceram</span></summary><div class="mcbody">'+arch.map(card).join("")+"</div></details>":"")+
+      (hid?'<p class="hint" style="margin-top:10px;text-align:center">'+hid+" orçamento"+(hid>1?"s que viraram OS ficam":" que virou OS fica")+' guardado'+(hid>1?"s":"")+' dentro da OS (📝 Ver orçamento) e no filtro <b>Orçamentos</b>.</p>':"")})()+
   '<div style="margin-top:24px;text-align:center"><button class="btn danger small" data-act="delCli">Excluir cliente</button></div>'+legendaHTML();
 }
 $("#cliDetail").addEventListener("click",async e=>{
@@ -3422,17 +3434,21 @@ $("#cfgSave").onclick=()=>{
   renderBrand();closeM($("#mCfg"));toast(ok?"Configurações salvas":"Salvo só nesta sessão (armazenamento indisponível)")};
 
 /* backup */
-$("#bkExport").onclick=async()=>{try{const data={app:"boreal-clima",v:2,exportadoEm:new Date().toISOString(),cfg,seqs,clients:await DB.all("clients"),docs:await DB.all("docs")};
-  const blob=new Blob([JSON.stringify(data)],{type:"application/json"});const r=await saveFile(blob,"backup-boreal-clima_"+today()+".json");if(r!=="abort")toast("Backup exportado: "+data.clients.length+" clientes, "+data.docs.length+" documentos")}
-  catch(e){console.error(e);toast("Não consegui exportar o backup")}};
+$("#bkExport").onclick=async()=>{const bt=$("#bkExport");bt.disabled=true;toast("Preparando o backup…");try{const nts=await DB.all("notas"),sas=await DB.all("saidas");
+    for(const n of nts.concat(sas)){if(typeof n.file==="string"&&n.file.startsWith("sb:")){try{const d=await Sync.fetchPhoto(n.file.slice(3));if(d)n.file=d}catch(_){}}}
+    const data={app:"boreal-clima",v:3,exportadoEm:new Date().toISOString(),cfg,seqs,clients:await DB.all("clients"),docs:await DB.all("docs"),agenda:await DB.all("agenda"),saidas:sas,notas:nts,contratos:await DB.all("contratos"),fech:await DB.all("fech")};
+  const blob=new Blob([JSON.stringify(data)],{type:"application/json"});const r=await saveFile(blob,"backup-boreal-clima_"+today()+".json");if(r!=="abort")toast("Backup exportado: "+data.clients.length+" clientes, "+data.docs.length+" documentos, "+data.agenda.length+" agendamentos, "+(data.saidas.length+data.notas.length)+" lançamentos e notas")}
+  catch(e){console.error(e);toast("Não consegui exportar o backup")}finally{bt.disabled=false}};
 $("#bkImport").onchange=async e=>{const file=e.target.files[0];e.target.value="";if(!file)return;
   try{const data=JSON.parse(await file.text());if(!data||data.app!=="boreal-clima")throw new Error("arquivo inválido");
-    if(!(await ask("Importar backup?","Vão entrar "+(data.clients||[]).length+" clientes e "+(data.docs||[]).length+" documentos. Os que já existem aqui serão atualizados; nada é apagado.","Importar")))return;
+    const extra=["agenda","saidas","notas","contratos","fech"].reduce((t,k)=>t+(data[k]||[]).length,0);
+    if(!(await ask("Importar backup?","Vão entrar "+(data.clients||[]).length+" clientes, "+(data.docs||[]).length+" documentos"+(extra?" e "+extra+" itens da agenda e do financeiro":"")+". Os que já existem aqui serão atualizados; nada é apagado.","Importar")))return;
     for(const c of data.clients||[])await DB.put("clients",c);for(const d of data.docs||[])await DB.put("docs",d);
+    for(const k of ["agenda","saidas","notas","contratos","fech"])for(const x of data[k]||[])await DB.put(k,x);
     if(data.seqs){bumpSeq("os",(data.seqs.os||1)-1);bumpSeq("orc",(data.seqs.orc||1)-1)}
     (data.docs||[]).forEach(d=>bumpSeq(d.type,d.num));
     if(data.cfg){cfg=Object.assign(cfg,data.cfg,{atualizadoEm:Date.now()});LS.set("boreal_cfg",cfg);renderBrand();await DB.mark("cfg","main")}
-    await refresh();closeM($("#mCfg"));toast("Backup importado")}
+    await refresh();try{notas=await DB.all("notas");saidas=await DB.all("saidas");agenda=await DB.all("agenda");contratos=await DB.all("contratos");fechs=await DB.all("fech")}catch(_){}closeM($("#mCfg"));toast("Backup importado")}
   catch(err){console.error(err);toast("Não consegui ler esse arquivo de backup")}};
 
 /* ---------- brand / tabs ---------- */
@@ -3585,7 +3601,7 @@ function renderNotas(){const list=notasDoMes(finYM),tot=list.reduce((s,n)=>s+(Nu
   $("#notasTitle").textContent="🧾 Notas de "+MESES[+finYM.slice(5)-1].toLowerCase()+" de "+finYM.slice(0,4);
   $("#notasSum").textContent=list.length?list.length+" nota"+(list.length>1?"s":"")+" · R$ "+fmt(tot):"nenhuma";
   $("#notasList").innerHTML=list.length?list.map(n=>'<div class="nrow"><div class="nic">'+(n.mime==="application/pdf"?"📄":"🧾")+'</div><div class="ni"><b>'+esc(n.fornecedor||"Nota fiscal")+'</b><span>'+br(n.data)+(n.obs?" · "+esc(n.obs):"")+'</span></div><div class="nv">R$ '+fmt(n.valor)+'</div><div class="na">'+
-    '<button class="btn ghost small" type="button" data-nver="'+n.id+'">Ver</button><button class="btn line small" type="button" data-nedit="'+n.id+'">Editar</button><button class="btn danger small" type="button" data-ndel="'+n.id+'" aria-label="Excluir">✕</button></div></div>').join("")
+    (n.file?'<button class="btn ghost small" type="button" data-nver="'+n.id+'">Ver</button>':"")+(linkOk(n.link)?'<a class="btn ghost small" target="_blank" rel="noopener" href="'+esc(n.link)+'">🔗 Link</a>':"")+'<button class="btn line small" type="button" data-nedit="'+n.id+'">Editar</button><button class="btn danger small" type="button" data-ndel="'+n.id+'" aria-label="Excluir">✕</button></div></div>').join("")
     :'<p class="hint" style="margin:6px 0">Nenhuma nota anexada neste mês.</p>'}
 async function imgToData(file,max,q){const url=URL.createObjectURL(file);try{const im=await loadImg(url);const s=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement("canvas");
   c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);return c.toDataURL("image/jpeg",q)}finally{URL.revokeObjectURL(url)}}
@@ -3593,23 +3609,23 @@ function readAsData(file){return new Promise((res,rej)=>{const r=new FileReader(
 function notaPreview(){const p=$("#nPrev");if(!notaFile){p.innerHTML='<p class="hint" style="margin:0">Nenhum arquivo anexado ainda.</p>';return}
   p.innerHTML=notaFile.startsWith("data:application/pdf")?'<span class="sigok">📄 PDF anexado</span>':notaFile.startsWith("sb:")?'<span class="sigok">✓ Arquivo já salvo</span>':'<img alt="Nota" src="'+notaFile+'">'}
 function openNota(n){notaEdit=n||null;notaFile=n?n.file:null;$("#notaT").textContent=n?"Editar nota fiscal":"Anexar nota fiscal";
-  $("#nData").value=n?n.data:(finYM===ymNow()?today():finYM+"-01");$("#nValor").value=n&&n.valor?fmt(n.valor):"";$("#nForn").value=n?n.fornecedor||"":"";$("#nObs").value=n?n.obs||"":"";notaPreview();openM("#mNota")}
+  $("#nData").value=n?n.data:(finYM===ymNow()?today():finYM+"-01");$("#nValor").value=n&&n.valor?fmt(n.valor):"";$("#nForn").value=n?n.fornecedor||"":"";$("#nObs").value=n?n.obs||"":"";$("#nLink").value=n?n.link||"":"";notaPreview();openM("#mNota")}
 $("#notaAdd").onclick=()=>openNota(null);
 async function pickNota(inp){const f=inp.files&&inp.files[0];inp.value="";if(!f)return;
   try{if(f.type==="application/pdf"){if(f.size>8*1024*1024){toast("PDF muito grande (máx. 8 MB)");return}notaFile=await readAsData(f)}else notaFile=await imgToData(f,1800,0.8);notaPreview()}
   catch(_){toast("Não consegui abrir esse arquivo")}}
 $("#nCam").onchange=e=>pickNota(e.target);$("#nFile").onchange=e=>pickNota(e.target);
 $("#nValor").addEventListener("blur",e=>{if(e.target.value.trim())e.target.value=fmt(parseMoney(e.target.value))});
-$("#nSave").onclick=async()=>{const data=$("#nData").value;if(!data){toast("Coloque a data da compra");return}if(!notaFile){toast("Anexe a foto ou o PDF da nota");return}
-  const n=Object.assign({},notaEdit||{id:uid(),criadoEm:Date.now()},{data,valor:parseMoney($("#nValor").value),fornecedor:$("#nForn").value.trim(),obs:$("#nObs").value.trim(),file:notaFile,
-    mime:notaFile.startsWith("data:")?(notaFile.match(/^data:(.*?);/)||[])[1]:(notaEdit&&notaEdit.mime)||"image/jpeg",atualizadoEm:Date.now()});
+$("#nSave").onclick=async()=>{const data=$("#nData").value;if(!data){toast("Coloque a data da compra");return}const nLink=linkFix($("#nLink").value);if(!notaFile&&!nLink){toast("Anexe a foto/PDF ou cole o link da nota");return}
+  const n=Object.assign({},notaEdit||{id:uid(),criadoEm:Date.now()},{data,valor:parseMoney($("#nValor").value),fornecedor:$("#nForn").value.trim(),obs:$("#nObs").value.trim(),link:nLink,file:notaFile||"",
+    mime:!notaFile?"":notaFile.startsWith("data:")?(notaFile.match(/^data:(.*?);/)||[])[1]:(notaEdit&&notaEdit.mime)||"image/jpeg",atualizadoEm:Date.now()});
   const b=$("#nSave");b.disabled=true;try{await DB.put("notas",n);notas=await DB.all("notas");closeM($("#mNota"));
     if(data.slice(0,7)!==finYM){finYM=data.slice(0,7)>ymNow()?ymNow():data.slice(0,7);renderFin()}else renderNotas();$("#notasBox").open=true;toast("Nota salva")}
   catch(e){console.error(e);toast("Não consegui salvar a nota")}finally{b.disabled=false}};
 let verCur=null;
-async function ensureNotaFile(n){if(n&&typeof n.file==="string"&&n.file.startsWith("sb:")){const d=await Sync.fetchPhoto(n.file.slice(3));if(d){n.file=d;try{await DB.put("notas",n,true)}catch(_){}}}return n}
-async function verNota(n){await ensureNotaFile(n);if(!n.file||n.file.startsWith("sb:")){toast("Sem internet para baixar essa nota agora");return}verCur=n;
-  $("#verT").textContent=n.fornecedor||"Nota fiscal";$("#verI").textContent=br(n.data)+" · R$ "+fmt(n.valor)+(n.obs?" · "+n.obs:"");
+async function ensureNotaFile(n,store){if(n&&typeof n.file==="string"&&n.file.startsWith("sb:")){const d=await Sync.fetchPhoto(n.file.slice(3));if(d){n.file=d;try{await DB.put(store||"notas",n,true)}catch(_){}}}return n}
+async function verNota(n,store){await ensureNotaFile(n,store);if(!n.file||n.file.startsWith("sb:")){toast("Sem internet para baixar essa nota agora");return}verCur=n;
+  $("#verT").textContent=n.fornecedor||"Nota fiscal";$("#verI").innerHTML=esc(br(n.data)+" · R$ "+fmt(n.valor)+(n.obs?" · "+n.obs:""))+(linkOk(n.link)?' · <a href="'+esc(n.link)+'" target="_blank" rel="noopener">🔗 abrir link da nota</a>':"");
   if(n.file.startsWith("data:application/pdf")){const url=URL.createObjectURL(dataURLtoBlob(n.file));$("#verBody").innerHTML='<p class="hint">Se o PDF não aparecer abaixo, toque em <b>Baixar / compartilhar</b> para abrir.</p><iframe src="'+url+'" style="width:100%;height:65vh;border:1px solid var(--line);border-radius:8px"></iframe>'}
   else $("#verBody").innerHTML='<img alt="Nota fiscal" src="'+n.file+'">';openM("#mVer")}
 $("#verSave").onclick=async()=>{if(!verCur)return;const isPdf=verCur.file.startsWith("data:application/pdf");const name="Nota-"+(verCur.data||"")+"-"+slug(verCur.fornecedor||"compra")+(isPdf?".pdf":".jpg");
@@ -3879,26 +3895,36 @@ function renderLanc(r){const L=r.L||[];const tot=r2(L.filter(x=>x.tipo!=="mov").
   $("#lancTitle").textContent="Lançamentos de "+MESES[+finYM.slice(5)-1].toLowerCase()+" de "+finYM.slice(0,4);
   $("#lancSum").textContent=(L.length?L.length+" lançamento"+(L.length>1?"s":"")+" · ":"")+"R$ "+fmt(tot);
   const osN=id=>{const d=docs.find(x=>x.id===id);return d?" · OS "+pad(d.num,4):""};
-  const rows=L.slice().reverse().map(x=>'<div class="nrow"><div class="nic">'+LIC[x.tipo]+'</div><div class="ni"><b>'+esc(x.tipo==="mov"?(x.de==="din"?"Depósito de dinheiro vivo na conta":"Saque da conta"):(x.desc||x.cat))+"</b><span>"+br(x.data)+(x.tipo==="mov"?"":" · "+esc(x.cat)+osN(x.osId)+" · "+(x.pago==="din"?"dinheiro":"conta")+(x.fonte!=="boreal"?" · "+FONTE[x.fonte]:""))+'</span></div><div class="nv">R$ '+fmt(x.valor)+'</div><div class="na"><button class="btn line small" type="button" data-sedit="'+x.id+'">Editar</button></div></div>').join("");
+  const rows=L.slice().reverse().map(x=>'<div class="nrow"><div class="nic">'+LIC[x.tipo]+'</div><div class="ni"><b>'+esc(x.tipo==="mov"?(x.de==="din"?"Depósito de dinheiro vivo na conta":"Saque da conta"):(x.desc||x.cat))+"</b><span>"+br(x.data)+(x.tipo==="mov"?"":" · "+esc(x.cat)+osN(x.osId)+" · "+(x.pago==="din"?"dinheiro":"conta")+(x.fonte!=="boreal"?" · "+FONTE[x.fonte]:""))+'</span></div><div class="nv">R$ '+fmt(x.valor)+'</div><div class="na">'+(x.file?'<button class="btn ghost small" type="button" data-sver="'+x.id+'" aria-label="Ver foto da nota">📷</button>':"")+(linkOk(x.link)?'<a class="btn ghost small" target="_blank" rel="noopener" href="'+esc(x.link)+'" aria-label="Abrir link da nota">🔗</a>':"")+'<button class="btn line small" type="button" data-sedit="'+x.id+'">Editar</button></div></div>').join("");
   const auto=[];if(r.dre.das)auto.push(["DAS (MEI)",r.dre.das]);if(r.dre.pro)auto.push(["Pró-labore",r.dre.pro]);(r.FX||[]).forEach(x=>{if(x.v)auto.push(["🔁 "+x.nome,x.v])});if(r.nf)auto.push(["Notas fiscais de material",r.nf]);
   $("#lancList").innerHTML=(rows||'<p class="hint" style="margin:6px 0">Nenhum gasto lançado neste mês.</p>')+(auto.length?'<p class="hint" style="margin:10px 0 2px">Entram sozinhos: '+auto.map(a=>esc(a[0])+" R$ "+fmt(a[1])).join(" · ")+"</p>":"")}
 function osOpts(sel,cur){const ls=docs.filter(d=>d.type==="os").sort((a,b)=>String(((b.payload||{}).f||{}).data||b.data||"").localeCompare(String(((a.payload||{}).f||{}).data||a.data||""))).slice(0,60);
   sel.innerHTML='<option value="">— Nenhuma —</option>'+ls.map(d=>'<option value="'+d.id+'">OS '+pad(d.num,4)+" · "+esc(d.cliNome||"")+" · "+br(String(((d.payload||{}).f||{}).data||d.data||"")).slice(0,5)+"</option>").join("");sel.value=cur||""}
 function saiUI(){const t=saiTipo;$$("#mSai .s-serv").forEach(e=>e.hidden=t!=="servico");const f=$("#sFonte").value;
   $("#sHint").textContent=f==="gar"?"Sai da Reserva de garantia: não entra na DRE do mês, porque essa reserva existe para isso.":f==="dep"?"Sai da Reserva de depreciação: não entra na DRE, porque a depreciação já é lançada todo mês.":t==="servico"?"Entra na DRE como gasto por serviço. Ligue a uma OS para ver o lucro real dela.":"Entra na DRE como despesa da empresa."}
-function openSai(x,tipo,pre){x=x?lancN(x):null;saiEdit=x;saiTipo=x?x.tipo:(tipo||"servico");pre=pre||{};
+let saiFile=null;
+function saiPreview(){const p=$("#sPrev");$("#sFileDel").hidden=!saiFile;if(!saiFile){p.innerHTML="";return}
+  p.innerHTML=saiFile.startsWith("data:application/pdf")?'<span class="sigok">📄 PDF anexado</span>':saiFile.startsWith("sb:")?'<span class="sigok">✓ Foto da nota já salva</span>':'<img alt="Nota" src="'+saiFile+'" style="max-height:180px;border-radius:8px;border:1px solid var(--line)">'}
+async function pickSai(inp){const f=inp.files&&inp.files[0];inp.value="";if(!f)return;
+  try{if(f.type==="application/pdf"){if(f.size>8*1024*1024){toast("PDF muito grande (máx. 8 MB)");return}saiFile=await readAsData(f)}else saiFile=await imgToData(f,1800,0.8);saiPreview()}catch(_){toast("Não consegui abrir esse arquivo")}}
+$("#sCam").onchange=e=>pickSai(e.target);$("#sFile").onchange=e=>pickSai(e.target);$("#sFileDel").onclick=()=>{saiFile=null;saiPreview()};
+const linkOk=u=>/^https?:\/\//i.test(String(u||"").trim());
+function linkFix(u){u=String(u||"").trim();if(!u)return"";if(!/^https?:\/\//i.test(u)&&/^[\w.-]+\.[a-z]{2,}/i.test(u))u="https://"+u;return u}
+function openSai(x,tipo,pre){x=x?lancN(x):null;saiEdit=x;saiFile=x&&x.file?x.file:null;saiTipo=x?x.tipo:(tipo||"servico");pre=pre||{};
   $("#saiT").textContent=(x?"Editar ":"")+(saiTipo==="servico"?"Gasto por serviço":"Despesa da empresa");
   $("#sCat").innerHTML=(saiTipo==="servico"?CAT_SERV:CAT_EMP).map(c=>"<option>"+c+"</option>").join("");
   if(x&&![...$("#sCat").options].some(o=>o.value===x.cat)){const o=document.createElement("option");o.textContent=x.cat;$("#sCat").appendChild(o)}
   $("#sData").value=x?x.data:(finYM===ymNow()?today():finYM+"-01");$("#sValor").value=x&&x.valor?fmt(x.valor):"";$("#sCat").value=x?x.cat:(pre.cat||$("#sCat").options[0].value);
-  $("#sPago").value=x?x.pago:"conta";$("#sFonte").value=x?x.fonte:(pre.fonte||"boreal");$("#sDesc").value=x?x.desc||"":"";osOpts($("#sOs"),x?x.osId:"");$("#sDel").hidden=!x;saiUI();openM("#mSai")}
+  $("#sPago").value=x?x.pago:"conta";$("#sFonte").value=x?x.fonte:(pre.fonte||"boreal");$("#sDesc").value=x?x.desc||"":"";$("#sLink").value=x?x.link||"":"";saiPreview();osOpts($("#sOs"),x?x.osId:"");$("#sDel").hidden=!x;saiUI();openM("#mSai")}
 $("#sFonte").addEventListener("change",saiUI);
 $("#lServ").onclick=()=>openSai(null,"servico");$("#lEmp").onclick=()=>openSai(null,"empresa");
 $("#lFix").onclick=()=>{$("#fixList").scrollIntoView({behavior:"smooth",block:"center"});if(!fixasMes(finYM).length)openFix(null)};
-$("#lancList").addEventListener("click",e=>{const b=e.target.closest("[data-sedit]");if(!b)return;const x=saidas.find(y=>y.id===b.dataset.sedit);if(!x)return;(x.tipo==="mov"?openMov(x):openSai(x))});
+$("#lancList").addEventListener("click",async e=>{const v=e.target.closest("[data-sver]");if(v){const x=saidas.find(y=>y.id===v.dataset.sver);if(x){v.disabled=true;try{await verNota(Object.assign(x,{fornecedor:x.desc||x.cat,obs:x.cat}),"saidas")}finally{v.disabled=false}}return}
+  const b=e.target.closest("[data-sedit]");if(!b)return;const x=saidas.find(y=>y.id===b.dataset.sedit);if(!x)return;(x.tipo==="mov"?openMov(x):openSai(x))});
 $("#sValor").addEventListener("blur",e=>{if(e.target.value.trim())e.target.value=fmt(parseMoney(e.target.value))});
 $("#sSave").onclick=async()=>{const data=$("#sData").value,valor=parseMoney($("#sValor").value);if(!data||!valor){toast("Coloque a data e o valor");return}
-  const x=Object.assign({},saiEdit||{id:uid(),criadoEm:Date.now()},{tipo:saiTipo,data,valor,cat:$("#sCat").value,pago:$("#sPago").value,fonte:$("#sFonte").value,osId:saiTipo==="servico"?$("#sOs").value:"",desc:$("#sDesc").value.trim(),atualizadoEm:Date.now()});
+  const x=Object.assign({},saiEdit||{id:uid(),criadoEm:Date.now()},{tipo:saiTipo,data,valor,cat:$("#sCat").value,pago:$("#sPago").value,fonte:$("#sFonte").value,osId:saiTipo==="servico"?$("#sOs").value:"",desc:$("#sDesc").value.trim(),link:linkFix($("#sLink").value),file:saiFile||"",
+    mime:saiFile&&saiFile.startsWith("data:")?(saiFile.match(/^data:(.*?);/)||[])[1]:(saiEdit&&saiEdit.mime)||(saiFile?"image/jpeg":""),atualizadoEm:Date.now()});
   delete x.caixa;await DB.put("saidas",x);saidas=await DB.all("saidas");closeM($("#mSai"));if(data.slice(0,7)!==finYM&&data.slice(0,7)<=ymNow())finYM=data.slice(0,7);renderFin();$("#lancBox").open=true;toast("Lançado: R$ "+fmt(valor)+" · "+x.cat)};
 $("#sDel").onclick=async()=>{if(!saiEdit)return;if(!(await ask("Excluir este lançamento?",(saiEdit.desc||saiEdit.cat)+" · R$ "+fmt(saiEdit.valor),"Excluir")))return;await DB.del("saidas",saiEdit.id);saidas=await DB.all("saidas");closeM($("#mSai"));renderFin()};
 let movEdit=null;
@@ -4134,7 +4160,7 @@ $("#teamList").addEventListener("click",async e=>{const b=e.target.closest("[dat
 /* ============================================================
    NUVEM (Supabase): login + sincronização
    ============================================================ */
-const APP_VERSION="Versão 33 · 24/11/2026 · Convênio (banco) com benefícios";
+const APP_VERSION="Versão 34 · 29/11/2026 · Link e foto nas notas, backup completo, ficha mais limpa";
 const SB_URL="https://xipiemiyvrwfxosbfpvl.supabase.co",SB_KEY="sb_publishable_RtUvyM---ErVKDlMnonTVg_AEy9yL5I";
 let sb=null,appStarted=false;
 function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+s.length.toString(36)}
@@ -4176,11 +4202,11 @@ const Sync=(()=>{
       if(isFunc()&&!FUNC_OK[it.kind]){await DB.del("outbox",it.key,true);continue}
       if(it.kind==="cfg"){rows.push({user_id:CID(),kind:"cfg",id:"main",data:cfg,deleted:false},{user_id:CID(),kind:"cfgpub",id:"main",data:cfgPublico(),deleted:false})}
       else{const store=STORE_OF[it.kind];if(!store){await DB.del("outbox",it.key,true);continue}const rec=await DB.get(store,it.id);
-        if(rec){let data=it.kind==="doc"?await uploadPhotos(rec):it.kind==="nota"?await uploadNota(rec):rec;
+        if(rec){let data=it.kind==="doc"?await uploadPhotos(rec):(it.kind==="nota"||it.kind==="sai")?await uploadNota(rec):rec;
           if(it.kind==="doc"&&data.payload&&data.payload.mats){const cs=data.payload.mats.map(m=>m.custo==null||m.custo===""?null:Number(m.custo));data=JSON.parse(JSON.stringify(data));data.payload.mats.forEach(m=>{delete m.custo});
             rows.push({user_id:CID(),kind:"doc",id:it.id,data,deleted:false});if(!isFunc()&&cs.some(x=>x!=null))rows.push({user_id:CID(),kind:"dc",id:it.id,data:{custos:cs},deleted:false})}
           else rows.push({user_id:CID(),kind:it.kind,id:it.id,data,deleted:false})}
-        else{rows.push({user_id:CID(),kind:it.kind,id:it.id,data:null,deleted:true});if(it.kind==="doc")await removePhotos(it.id);if(it.kind==="nota")await removeFolder(CID()+"/notas/"+it.id)}}
+        else{rows.push({user_id:CID(),kind:it.kind,id:it.id,data:null,deleted:true});if(it.kind==="doc")await removePhotos(it.id);if(it.kind==="nota"||it.kind==="sai")await removeFolder(CID()+"/notas/"+it.id)}}
       for(const row of rows){const {error}=await sb.from("registros").upsert(row,{onConflict:"user_id,kind,id"});if(error)throw error}
       const cur=await DB.get("outbox",it.key);if(cur&&cur.ts===it.ts)await DB.del("outbox",it.key,true)}}
   async function pull(){
@@ -4203,7 +4229,7 @@ const Sync=(()=>{
         if(loc&&loc.payload&&loc.payload.mats&&rd.payload&&rd.payload.mats)rd.payload.mats.forEach((m,i)=>{const lm=loc.payload.mats[i];if(m.custo==null&&lm&&lm.custo!=null&&lm.nome===m.nome)m.custo=lm.custo});
         if(loc&&loc.payload&&loc.payload.photos&&rd.payload&&rd.payload.photos){const map={};["antes","depois"].forEach(x=>(loc.payload.photos[x]||[]).forEach(s=>{if(typeof s==="string"&&s.startsWith("data:"))map[fnv(s)]=s}));
           ["antes","depois"].forEach(x=>{const a=rd.payload.photos[x]||[];a.forEach((s,i)=>{if(typeof s==="string"&&s.startsWith("sb:")){const h=s.split("/").pop().replace(".jpg","");if(map[h])a[i]=map[h]}})})}}
-      if(r.kind==="nota"&&loc&&typeof loc.file==="string"&&loc.file.startsWith("data:")&&typeof rd.file==="string"&&rd.file.startsWith("sb:")&&rd.file.includes("/"+fnv(loc.file)+"."))rd.file=loc.file;
+      if((r.kind==="nota"||r.kind==="sai")&&loc&&typeof loc.file==="string"&&loc.file.startsWith("data:")&&typeof rd.file==="string"&&rd.file.startsWith("sb:")&&rd.file.includes("/"+fnv(loc.file)+"."))rd.file=loc.file;
       await DB.put(store,rd,true);changed=true}
     LS.set(k,max);
     if(cfgCh){renderBrand();Object.values(ctl).forEach(c=>{c.refreshTexts();c.recalc();c.updateProg()});if(tab==="fin"&&!finEditing())renderFinEditors()}
