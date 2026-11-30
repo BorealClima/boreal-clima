@@ -80,6 +80,17 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 .cardbox small{color:#4B5B70;font-size:13px}.cardbox .warn{color:#B42318;font-weight:600}
 .cardbox table{width:100%;border-collapse:collapse;margin-top:6px}.cardbox td{padding:5px 4px;border-top:1px solid #D9E6F7}.cardbox td:last-child{text-align:right;font-weight:700}
 .pixwrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.pixwrap canvas{background:#fff;border-radius:10px;border:1px solid #D9E6F7;width:220px;height:220px}
+.unilist{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.unirow{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;background:#fff}
+.unirow input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--blue)}
+.unirow b{color:var(--navy)}.unirow small{display:block;color:var(--muted);margin-top:2px}.unirow .uv{margin-left:auto;font-weight:800;color:var(--navy);white-space:nowrap}
+.unirow:has(input:checked){border-color:var(--blue);background:var(--ice)}
+.unitot{margin-top:14px;background:var(--navy);color:#fff;border-radius:14px;padding:14px 18px}
+.unitot .ul{display:flex;justify-content:space-between;gap:10px;font-size:14px;opacity:.85;margin:2px 0}
+.unitot .ut{display:flex;justify-content:space-between;gap:10px;font-size:22px;font-weight:800;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.2)}
+.doc.uni{border-left-color:#17905A;background:linear-gradient(0deg,#F2FBF6,#fff)}
+.pill.uni{background:#DDF5E8;color:#0E6B41}
+.unibar{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
 .pixwrap .pv{font-size:24px;font-weight:800;color:#0B1426;margin:2px 0 6px}
 #askP{white-space:pre-line}
 .igsec{margin:4px 0 14px}.igsec h3{font-size:15px;margin:0 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -819,6 +830,24 @@ body.func .adm{display:none!important}
 </div></div>
 
 <!-- Review modal -->
+<div class="modal" id="mUni"><div class="sheet" style="max-width:600px">
+  <h3 id="uniT">💰 Cobrança unificada</h3>
+  <p class="hint" id="uniH"></p>
+  <div class="unilist" id="uniList"></div>
+  <div class="grid uni-pg" style="margin-top:14px">
+    <label class="f">Forma de pagamento<select id="uniPg"><option>Pix</option><option>Dinheiro</option><option>Cartão de crédito</option><option>Cartão de débito</option></select></label>
+    <label class="f uni-cc">Parcelas no crédito<select id="uniParc"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label>
+    <label class="f wide uni-cc">Juros da maquininha<select id="uniJur"><option value="eu">Sem juros (eu pago a taxa)</option><option value="cli">Com juros (cliente paga a taxa)</option></select></label>
+  </div>
+  <div class="unitot" id="uniTot"></div>
+  <div id="uniPix" style="margin-top:14px"></div>
+  <div class="actions" style="flex-wrap:wrap">
+    <button class="btn line" type="button" data-close>Fechar</button>
+    <button class="btn danger" type="button" id="uniUndo" hidden>Desfazer unificação</button>
+    <button class="btn line" type="button" id="uniPdf">📄 Salvar e ver PDF</button>
+    <button class="btn primary" type="button" id="uniOk">✅ Recebi o pagamento</button>
+  </div>
+</div></div>
 <div class="modal" id="mReview"><div class="sheet">
   <h3 id="revTitle">Revisar documento</h3>
   <div class="hint" id="revInfo"></div>
@@ -2442,11 +2471,11 @@ function pixBoxHTML(valor,txid,extra){const code=pixPayload(valor,txid);if(!code
   return'<div class="pixwrap"><canvas class="pixqr" width="440" height="440" data-code="'+esc(code)+'"></canvas><div style="flex:1;min-width:200px"><small>PAGUE COM PIX</small><div class="pv">R$ '+fmt(valor)+'</div><small>Recebedor: '+esc(P.nome)+'</small><br><small>O cliente abre o app do banco, escolhe Pix → Ler QR Code e aponta a câmera.</small><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary small pixwa" type="button">💬 Enviar Pix pelo WhatsApp</button><button class="btn line small pixcopy" type="button">📋 Copiar Pix copia e cola</button></div>'+(extra||"")+'</div></div>'}
 function pixPaint(root){(root||document).querySelectorAll("canvas.pixqr").forEach(c=>{try{qrDraw(c.getContext("2d"),c.dataset.code,0,0,c.width)}catch(e){console.warn(e)}})}
 document.addEventListener("click",e=>{const b=e.target.closest(".pixwa");if(!b)return;const w=b.closest(".pixwrap"),c=w.querySelector("canvas.pixqr").dataset.code;
-  const pg=b.closest("#pg-os"),g=k=>pg?((pg.querySelector('[data-k='+k+']')||{}).value||"").trim():"";const n=waNum(g("cliTel"));
-  if(!n){toast("Coloque o WhatsApp do cliente na OS para enviar o Pix.");return}
-  const nome=(g("cliNome").split(" ")[0])||"",num=document.querySelector("#hdrNum");const val=w.querySelector(".pv").textContent;
+  const pg=b.closest("#pg-os"),g=k=>pg?((pg.querySelector('[data-k='+k+']')||{}).value||"").trim():(k==="cliTel"?w.dataset.tel||"":k==="cliNome"?w.dataset.nome||"":"");const n=waNum(g("cliTel"));
+  if(!n){toast(pg?"Coloque o WhatsApp do cliente na OS para enviar o Pix.":"Coloque o WhatsApp na ficha do cliente para enviar o Pix.");return}
+  const nome=(g("cliNome").split(" ")[0])||"",num=pg?document.querySelector("#hdrNum"):null;const val=w.querySelector(".pv").textContent;
   if(b.dataset.step==="2"){window.open(waLink(n,c),waTarget());b.dataset.step="";b.textContent="💬 Enviar Pix pelo WhatsApp";toast("Código Pix enviado. O cliente só precisa copiar e colar.");return}
-  const msg="Olá"+(nome?", "+nome:"")+"! Aqui é da "+(cfg.nome||"Boreal Clima")+".\n\nSegue o Pix para pagamento"+(num&&num.textContent?" da "+num.textContent.trim():"")+": *"+val+"*.\n\nNa próxima mensagem vou mandar só o código. É só copiar e colar no app do seu banco, em *Pix → Pix Copia e Cola*. Obrigado pela preferência!";
+  const msg="Olá"+(nome?", "+nome:"")+"! Aqui é da "+(cfg.nome||"Boreal Clima")+".\n\nSegue o Pix para pagamento"+(w.dataset.ref?" "+w.dataset.ref:num&&num.textContent?" da "+num.textContent.trim():"")+": *"+val+"*.\n\nNa próxima mensagem vou mandar só o código. É só copiar e colar no app do seu banco, em *Pix → Pix Copia e Cola*. Obrigado pela preferência!";
   window.open(waLink(n,msg),waTarget());b.dataset.step="2";b.textContent="💬 2º passo: enviar o código Pix";toast("Agora toque de novo para enviar o código sozinho, fácil de copiar.")});
 document.addEventListener("click",async e=>{const b=e.target.closest(".pixcopy");if(!b)return;const c=b.closest(".pixwrap").querySelector("canvas.pixqr").dataset.code;
   try{await navigator.clipboard.writeText(c);toast("Código Pix copiado. Cole no WhatsApp do cliente.")}catch(_){prompt("Copie o código Pix:",c)}});
@@ -2908,7 +2937,7 @@ function FormCtl(type){
     if(D.f.indPor&&grupoBy(D.f.indPor)){const g=grupoBy(D.f.indPor);const c=cRec||clients.find(x=>x.key===key);if(c&&c.grupo!==D.f.indPor&&c.key!==g.dono){c.grupo=D.f.indPor;c.atualizadoEm=Date.now();await DB.put("clients",c)}}
     D.docId=id;D.criadoEm=D.criadoEm||Date.now();
     const rec={id,type,num:st.num,cli:key,cliNome:D.f.cliNome,data:D.f.data||today(),total,svc:D.svc,
-      status:isOS?(D.f.pgSit||""):((ex&&ex.status==="aprovado")||D.refAg?"aprovado":"pendente"),osNum:ex?ex.osNum:null,refOrc:D.refOrc||null,refOrcId:D.refOrcId||null,
+      status:isOS?(D.f.pgSit||""):((ex&&ex.status==="aprovado")||D.refAg?"aprovado":"pendente"),osNum:ex?ex.osNum:null,refOrc:D.refOrc||null,refOrcId:D.refOrcId||null,uni:ex&&ex.uni?ex.uni:null,
       criadoEm:D.criadoEm,atualizadoEm:Date.now(),payload:D};
     await DB.put("docs",rec);
     if(!isOS&&D.refAg){const a=agenda.find(x=>x.id===D.refAg);if(a&&a.orcId!==id){a.orcId=id;a.orcNum=st.num;a.atualizadoEm=Date.now();await DB.put("agenda",a)}}
@@ -3332,6 +3361,7 @@ function renderDetail(){
   '<button class="btn line small" data-act="agendar">📅 Agendar</button><button class="btn line small" data-act="edit">Editar dados</button></div></section>'+
   garBanner(s)+agCliBox(c)+
   '<div class="stats"><div>Ordens de serviço<b>'+s.os.length+'</b></div><div>Orçamentos<b>'+s.orc.length+'</b></div><div>Total em OS<b>R$ '+fmt(fat)+"</b></div></div>"+
+  uniBox(c)+
   '<div class="filt">'+[["all","Todos ("+s.ds.length+")"],["orc","Orçamentos ("+s.orc.length+")"],["os","Ordens de serviço ("+s.os.length+")"]].concat(s.mp.length?[["mp","Preventivas ("+s.mp.length+")"]]:[]).map(([k,l])=>'<button class="chip" type="button" data-filt="'+k+'" aria-pressed="'+(docFilter===k)+'">'+l+"</button>").join("")+"</div>"+
   (()=>{const card=d=>{const P=d.payload||{},f=P.f||{};
       if(d.type==="mp"){const g=P.geral;return'<div class="doc mp"><div class="dh"><span class="pill mp">PREVENTIVA</span><span class="dt">'+esc(f.eqId||"Equipamento")+'</span><span class="dd">'+br(d.data)+"</span>"+(g?'<span class="pill '+ST[g][1]+'">'+ST[g][0]+"</span>":"")+'</div><div class="ds">'+esc([f.tipo,f.btus?f.btus+" BTU/h":"",f.gas,f.marca].filter(Boolean).join(" · "))+'</div><div class="da">'+
@@ -3340,7 +3370,7 @@ function renderDetail(){
       if(d.type==="orc"&&validadeOf(d))sub.push((isExpired(d)?"venceu em ":"válido até ")+br(validadeOf(d)));if(d.type==="os"&&d.refOrc)sub.push("do orçamento Nº "+pad(d.refOrc,4));if(d.type==="orc"&&s.os.some(o=>o.refOrcId===d.id))sub.push("virou a OS Nº "+pad(d.osNum||d.num,4));
       const rel=orcReleased(d),canConv=d.type==="orc"&&orcHolds(d)&&d.status!=="aprovado",aceitoSemOS=d.type==="orc"&&d.status==="aprovado"&&!d.osNum;
       if(rel)sub.push(d.status==="recusado"?"não fechou: o número "+pad(d.num,4)+" foi liberado":"o número "+pad(d.num,4)+" foi liberado");
-      return'<div class="doc '+d.type+(isExpired(d)?" expired":"")+'"><div class="dh"><span class="pill '+d.type+'">'+(d.type==="os"?"OS":"ORÇAMENTO")+'</span><span class="dt">'+(rel?"Sem nº":"Nº "+pad(d.num,4))+'</span><span class="dd">'+br(d.data)+"</span>"+statusPill(d)+garPill(d)+(d.avalEm?'<span class="pill ok">⭐ avaliação pedida</span>':"")+'<span class="dv">R$ '+fmt(d.total)+'</span></div><div class="ds">'+esc(sub.join(" — "))+'</div><div class="da">'+
+      return'<div class="doc '+d.type+(isExpired(d)?" expired":"")+'"><div class="dh"><span class="pill '+d.type+'">'+(d.type==="os"?"OS":"ORÇAMENTO")+'</span><span class="dt">'+(rel?"Sem nº":"Nº "+pad(d.num,4))+'</span><span class="dd">'+br(d.data)+"</span>"+statusPill(d)+garPill(d)+(uniActive(d)?'<span class="pill uni">💰 cobrança unificada</span>':"")+(d.avalEm?'<span class="pill ok">⭐ avaliação pedida</span>':"")+'<span class="dv">R$ '+fmt(d.total)+'</span></div><div class="ds">'+esc(sub.join(" — "))+'</div><div class="da">'+
         '<button class="btn ghost small" data-act="pdf" data-id="'+d.id+'">📄 Ver PDF</button>'+(d.type==="os"&&d.refOrcId&&docs.find(o=>o.id===d.refOrcId)?'<button class="btn line small" data-act="pdf" data-id="'+d.refOrcId+'">📝 Ver orçamento Nº '+pad(d.refOrc||d.num,4)+"</button>":"")+
         (canConv?'<button class="btn primary small" data-act="fechar" data-id="'+d.id+'">📅 Cliente fechou: agendar</button><button class="btn line small" data-act="conv" data-id="'+d.id+'">🔧 Virar OS agora</button>':"")+
         (aceitoSemOS?'<button class="btn dark small" data-act="conv" data-id="'+d.id+'">🔧 Virar OS</button>':"")+
@@ -3369,6 +3399,9 @@ $("#cliDetail").addEventListener("click",async e=>{
     if(await ctl[t].newDoc(true,{f:pf}))showTab(t);return}
   if(act==="delCli"){const n=stats(c.key).ds.length;if(!(await ask("Excluir "+c.cliNome+"?",n?"O cadastro e os "+n+" documento(s) desta ficha serão apagados deste aparelho.":"O cadastro será apagado deste aparelho.","Excluir")))return;
     for(const x of stats(c.key).ds)await DB.del("docs",x.id);await DB.del("clients",c.key);cliView=null;await refresh();toast("Cliente excluído");return}
+  if(act==="uniNew")return uniOpen(c.key,b.dataset.tipo,null);
+  if(act==="uniOpen")return uniOpen(c.key,b.dataset.tipo,b.dataset.uni);
+  if(act==="uniUndo")return uniUndo(b.dataset.uni);
   if(!d)return;
   if(act==="pdf"){b.disabled=true;try{await showDocPdf(d,null)}catch(err){console.error(err);toast("Erro ao gerar o PDF")}finally{b.disabled=false}return}
   if(act==="mpopen")return mpOpen(d);
@@ -3876,6 +3909,113 @@ $("#ctDel").onclick=async()=>{if(!ctEdit)return;if(!(await ask("Excluir o contra
   await limparVisitas(ctEdit,[]);await DB.del("contratos",ctEdit.id);contratos=await DB.all("contratos");closeM($("#mCt"));await refresh();if(tab==="ag")renderAgenda();if(tab==="fin")renderFin();toast("Contrato excluído")};
 
 /* garantias */
+/* ---------- cobrança / orçamento unificado ---------- */
+function uniOk(d){return d.type==="os"?d.status==="Pendente":d.type==="orc"&&d.status==="pendente"&&!isExpired(d)}
+function uniCands(key,tipo){return docs.filter(d=>d.cli===key&&d.type===tipo&&uniOk(d)).sort((a,b)=>(a.num||0)-(b.num||0))}
+function uniMembers(id){return id?docs.filter(d=>d.uni&&d.uni.id===id&&uniOk(d)).sort((a,b)=>(a.num||0)-(b.num||0)):[]}
+function uniActive(d){return!!(d.uni&&uniOk(d)&&uniMembers(d.uni.id).length>=2)}
+const uniNums=ds=>ds.map(d=>"Nº "+pad(d.num,4));
+const uniJoin=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" e "+a[a.length-1];
+function uniBox(c){let h="";["os","orc"].forEach(tipo=>{const cs=uniCands(c.key,tipo),os=tipo==="os";const ids=[...new Set(cs.filter(uniActive).map(d=>d.uni.id))];
+    ids.forEach(id=>{const ms=uniMembers(id),tot=r2(ms.reduce((t,d)=>t+(d.total||0),0)),u=ms[0].uni;const ci=os?cardInfo(u,tot):null;
+      h+='<div class="doc uni"><div class="dh"><span class="pill uni">'+(os?"💰 COBRANÇA UNIFICADA":"🧾 ORÇAMENTO UNIFICADO")+'</span><span class="dt">'+(os?"OS ":"Orçamentos ")+esc(uniJoin(uniNums(ms)))+'</span><span class="dv">R$ '+fmt(ci&&ci.cli?ci.total:tot)+'</span></div><div class="ds">'+
+        (os?"Pagamento único · "+esc(u.pgto||"Pix")+(ci&&ci.cred?" "+ci.n+"x"+(ci.cli?" com juros":""):"")+" · cada OS continua separada no financeiro":ms.length+" orçamentos com valor total · cada um continua separado")+'</div><div class="da">'+
+        '<button class="btn primary small" data-act="uniOpen" data-tipo="'+tipo+'" data-uni="'+esc(id)+'">'+(os?"💰 Abrir cobrança":"🧾 Abrir")+'</button><button class="btn line small" data-act="uniUndo" data-uni="'+esc(id)+'">Desfazer</button></div></div>'});
+    const livres=cs.filter(d=>!uniActive(d));if(livres.length>=2)h+='<div class="unibar"><button class="btn line small" data-act="uniNew" data-tipo="'+tipo+'">'+(os?"💰 Unificar cobrança ("+livres.length+" OS pendentes)":"🧾 Unificar orçamentos ("+livres.length+" em aberto)")+"</button></div>"});
+  return h}
+let uniSt=null,uniPixCode="";
+function uniOpen(key,tipo,id){const c=clients.find(x=>x.key===key);if(!c)return;const cs=uniCands(key,tipo);const ms=id?uniMembers(id):cs.filter(d=>!uniActive(d));
+  const u=(ms[0]&&ms[0].uni&&id)?ms[0].uni:{};uniSt={key,tipo,id:id||null,sel:new Set(ms.map(d=>d.id))};const os=tipo==="os";
+  $("#uniT").textContent=os?"💰 Cobrança unificada":"🧾 Orçamento unificado";
+  $("#uniH").textContent=os?"Marque as OS pendentes de "+c.cliNome+" que entram na cobrança. Os serviços continuam separados, só o pagamento é um só.":"Marque os orçamentos de "+c.cliNome+" que entram juntos. Cada orçamento continua separado; o PDF mostra o valor total.";
+  $("#uniPg").value=u.pgto||"Pix";$("#uniParc").value=String(u.parcelas||1);$("#uniJur").value=u.juros||"eu";
+  $$("#mUni .uni-pg").forEach(e=>e.hidden=!os);$("#uniOk").textContent=os?"✅ Recebi o pagamento":"✅ Cliente aprovou todos";$("#uniUndo").hidden=!id;
+  $("#uniList").innerHTML=cs.map(d=>{const other=uniActive(d)&&d.uni.id!==id;return'<label class="unirow"><input type="checkbox" data-uid="'+d.id+'"'+(uniSt.sel.has(d.id)?" checked":"")+'><div><b>'+(os?"OS":"Orçamento")+" Nº "+pad(d.num,4)+"</b> · "+br(d.data)+"<small>"+esc(docSvcs(d).join(" · ")||"Serviço não informado")+(os?"":validadeOf(d)?" · válido até "+br(validadeOf(d)):"")+(other?" · está em outra unificação":"")+'</small></div><span class="uv">R$ '+fmt(d.total)+"</span></label>"}).join("");
+  uniPixCode="";uniCalc();openM("#mUni")}
+function uniFU(){const pg=$("#uniPg").value;return{pgto:pg,parcelas:pg==="Cartão de crédito"?$("#uniParc").value:"1",juros:pg==="Cartão de crédito"?$("#uniJur").value:"eu"}}
+function uniSel(){return uniSt?docs.filter(d=>uniSt.sel.has(d.id)).sort((a,b)=>(a.num||0)-(b.num||0)):[]}
+function uniTotals(ms,fu,os){const tot=r2(ms.reduce((t,d)=>t+(d.total||0),0));const ci=os?cardInfo(fu,tot):null;return{tot,ci,pay:ci&&ci.cli?ci.total:tot}}
+function uniCalc(){if(!uniSt)return;const os=uniSt.tipo==="os",ms=uniSel(),fu=uniFU(),T=uniTotals(ms,fu,os);const cred=fu.pgto==="Cartão de crédito";
+  $$("#mUni .uni-cc").forEach(e=>e.hidden=!os||!cred);
+  let h='<div class="ul"><span>'+ms.length+(os?" OS":" orçamento"+(ms.length===1?"":"s"))+" · "+esc(uniJoin(uniNums(ms)))+"</span><span>R$ "+fmt(T.tot)+"</span></div>";
+  if(T.ci&&T.ci.cli)h+='<div class="ul"><span>Juros da maquininha ('+pctFmt(T.ci.pct)+'%)</span><span>+ R$ '+fmt(T.ci.acres)+"</span></div>";
+  if(T.ci&&!T.ci.cli&&T.ci.fee)h+='<div class="ul"><span>Taxa da maquininha (você paga)</span><span>R$ '+fmt(T.ci.fee)+"</span></div>";
+  h+='<div class="ut"><span>'+(os?(fu.pgto==="Dinheiro"?"Cobrar em dinheiro":"Total a pagar"):"Valor total")+"</span><span>R$ "+fmt(T.pay)+"</span></div>";
+  if(T.ci&&T.ci.cred&&T.ci.n>1)h+='<div class="ul" style="margin-top:6px"><span>'+T.ci.n+"x de R$ "+fmt(T.ci.parc)+"</span><span></span></div>";
+  $("#uniTot").innerHTML=h;
+  const c=clients.find(x=>x.key===uniSt.key)||{};const code=os&&fu.pgto==="Pix"&&ms.length>=2&&T.pay>0?pixPayload(T.pay,"BOREALUNI"+ms.map(d=>d.num).join("")):"";
+  if(code!==uniPixCode||!code){uniPixCode=code;const box=$("#uniPix");
+    if(!(os&&fu.pgto==="Pix"&&ms.length>=2))box.innerHTML="";
+    else{box.innerHTML=pixBoxHTML(T.pay,"BOREALUNI"+ms.map(d=>d.num).join(""));const w=box.querySelector(".pixwrap");if(w){w.dataset.tel=c.cliTel||"";w.dataset.nome=c.cliNome||"";w.dataset.ref="das OS "+uniJoin(uniNums(ms))}pixPaint(box)}}
+  const okN=ms.length>=2;$("#uniPdf").disabled=!okN;$("#uniOk").disabled=!okN}
+$("#uniList").addEventListener("change",e=>{const i=e.target.closest("[data-uid]");if(!i||!uniSt)return;if(i.checked)uniSt.sel.add(i.dataset.uid);else uniSt.sel.delete(i.dataset.uid);uniCalc()});
+["uniPg","uniParc","uniJur"].forEach(k=>$("#"+k).addEventListener("change",uniCalc));
+async function uniSave(){const ms=uniSel();if(ms.length<2){toast("Marque pelo menos 2");return null}const id=uniSt.id||"u"+uid(),fu=uniFU(),now=Date.now();
+  for(const d of docs.filter(x=>x.uni&&x.uni.id===id&&!uniSt.sel.has(x.id))){d.uni=null;d.atualizadoEm=now;await DB.put("docs",d)}
+  for(const d of ms){d.uni=Object.assign({id,em:(d.uni&&d.uni.id===id&&d.uni.em)||now},uniSt.tipo==="os"?fu:{});d.atualizadoEm=now;await DB.put("docs",d)}
+  uniSt.id=id;await refresh();renderClientes();return ms}
+async function uniUndo(id){const ms=docs.filter(d=>d.uni&&d.uni.id===id);if(!ms.length)return;
+  if(!(await ask("Desfazer a unificação?",(ms[0].type==="os"?"As OS ":"Os orçamentos ")+uniJoin(uniNums(ms))+" voltam a ser cobrados separados. Nada é apagado.","Desfazer")))return;
+  for(const d of ms){d.uni=null;d.atualizadoEm=Date.now();await DB.put("docs",d)}closeM($("#mUni"));uniSt=null;await refresh();renderClientes();toast("Unificação desfeita")}
+$("#uniUndo").onclick=()=>{if(uniSt&&uniSt.id)uniUndo(uniSt.id)};
+$("#uniPdf").onclick=async()=>{const b=$("#uniPdf");b.disabled=true;try{const ms=await uniSave();if(!ms)return;closeM($("#mUni"));await showUniPdf(uniSt.key,uniSt.tipo,ms,uniFU())}catch(err){console.error(err);toast("Erro ao gerar o PDF")}finally{b.disabled=false}};
+$("#uniOk").onclick=async()=>{if(!uniSt)return;const os=uniSt.tipo==="os",ms0=uniSel();if(ms0.length<2){toast("Marque pelo menos 2");return}const fu=uniFU(),T=uniTotals(ms0,fu,os);
+  if(os){if(!(await ask("Recebeu R$ "+fmt(T.pay)+"?","As OS "+uniJoin(uniNums(ms0))+" ficam como Pago, com pagamento em "+fu.pgto+(T.ci&&T.ci.cred?" "+T.ci.n+"x"+(T.ci.cli?" com juros":""):"")+". No financeiro cada OS entra com o seu valor"+(T.ci?" e a taxa do cartão é dividida entre elas":"")+".","Recebi")))return}
+  else if(!(await ask("Cliente aprovou todos?","Os orçamentos "+uniJoin(uniNums(ms0))+" ficam como aprovados. Depois é só tocar em 🔧 Virar OS em cada um, ou agendar.","Aprovar todos")))return;
+  const ms=await uniSave();if(!ms)return;const now=Date.now();
+  for(const d of ms){if(os){const f=d.payload.f;f.pgto=fu.pgto;f.pgSit="Pago";if(/^Cartão/.test(fu.pgto)){f.parcelas=fu.parcelas;f.juros=fu.juros;f.taxaPct=T.ci?String(T.ci.pct):""}d.status="Pago";d.uni.pago=now;
+      if(ctl.os.st.docId===d.id){["pgto","pgSit","parcelas","juros","taxaPct"].forEach(k=>ctl.os.setField(k,f[k]));try{ctl.os.recalc();ctl.os.flush()}catch(_){}}}
+    else{d.status="aprovado";d.uni.aprov=now}d.atualizadoEm=now;await DB.put("docs",d)}
+  closeM($("#mUni"));uniSt=null;await refresh();renderClientes();toast(os?"Pagamento registrado: "+ms.length+" OS pagas":"Orçamentos aprovados")};
+async function renderUniPDF(c,tipo,ms,fu){
+  try{await (document.fonts&&document.fonts.ready);await Promise.all(["800","700","600","500"].map(w=>document.fonts.load(w+" 20px Inter")))}catch(_){}
+  const os=tipo==="os",nome=cfg.nome||"Boreal Clima",custom=cfg.logo?await loadImg(cfg.logo).catch(()=>null):null,T=uniTotals(ms,fu,os);
+  const title=os?"COBRANÇA UNIFICADA":"ORÇAMENTO UNIFICADO";
+  const meta={nome,cnpj:cfg.cnpj,tel:cfg.tel,email:cfg.email,end:cfg.end,site:cfg.site,num:"",numTxt:ms.length+(os?" OS":" orçamentos"),title,short:title,cliente:c.cliNome,
+    hdr2:nome+" · "+(os?"Cobrança unificada":"Orçamento unificado"),dataTxt:"Emitido em "+br(today()),logoImg:custom,lock:custom?null:await loadImg(LOGO_LOCK),showName:!!custom||norm(nome)!=="boreal clima"};
+  const d=new Doc(meta);
+  d.section("Cliente");
+  d.fields([["Nome / Razão social",c.cliNome,2],["CPF / CNPJ",c.cliDoc],["WhatsApp / Celular",c.cliTel],["E-mail",c.cliEmail,2],["Endereço",[c.cliEnd,c.cliBairro].filter(Boolean).join(" – "),2],["Cidade / UF",[c.cliCidade,(c.cliUf||"").toUpperCase()].filter(Boolean).join(" / ")]],3);
+  d.section(os?"Ordens de serviço desta cobrança":"Orçamentos incluídos");
+  ms.forEach(x=>{const P=x.payload||{},f=P.f||{};const lines=[];const mo=parseMoney(f.valor);
+    if(mo)lines.push([(P.svc||[]).join(" · ")||"Mão de obra / serviço","R$ "+fmt(mo)]);
+    (P.mats||[]).forEach(m=>lines.push([(Number(m.qtd)||1)+"× "+(m.nome||"Item"),"R$ "+fmt(m.sub)]));
+    const dsc=r2(parseMoney(f.descVal)+parseMoney(f.credUsado));if(dsc)lines.push([f.descTxt||"Desconto / crédito","− R$ "+fmt(dsc)]);
+    const wr=lines.map(l=>d.wrap(l[0],CW-300,"500",19));const h=96+wr.reduce((t,w)=>t+w.length*26+6,0)+14;d.ensure(h+16);const y0=d.y;
+    d.g.fillStyle=C.ice;d.rr(MX,y0,CW,h,14);d.g.fill();d.g.fillStyle=C.blue;d.rr(MX,y0,6,h,3);d.g.fill();
+    d.text((os?"OS":"Orçamento")+" Nº "+pad(x.num,4),MX+26,y0+18,"800",26,C.navy);d.text("R$ "+fmt(x.total),PW-MX-22,y0+16,"800",28,C.navy,"right");
+    d.text(d.fit(br(x.data)+(os?"":validadeOf(x)?"  ·  válido até "+br(validadeOf(x)):"")+"  ·  "+((P.svc||[]).join(", ")||""),CW-360,"500",18),MX+26,y0+54,"500",18,C.muted);
+    let y=y0+88;lines.forEach((l,i)=>{wr[i].forEach((t,k)=>d.text(t,MX+26,y+k*26,"500",19,C.text));d.text(l[1],PW-MX-22,y,"600",19,l[1].startsWith("−")?"#B42318":C.text,"right");y+=wr[i].length*26+6});
+    d.y=y0+h+16});
+  d.y+=8;d.section(os?"Pagamento":"Valor total");
+  const jur=!!(T.ci&&T.ci.cli),boxes=jur?[["Soma das "+ms.length+" OS",T.tot],["Juros maquininha",T.ci.acres,"+"]]:[];boxes.push([(os?(fu.pgto==="Dinheiro"?"Total em dinheiro":"Total a pagar"):"Valor total")+(jur?"":" · "+ms.length+(os?" OS":" orçamentos")),T.pay]);
+  d.ensure(130);const n=boxes.length,gap=14,bw=(CW-gap*(n-1))/n;
+  boxes.forEach((b,i)=>{const x=MX+i*(bw+gap),big=i===n-1;d.g.fillStyle=big?C.navy:C.ice;d.rr(x,d.y,bw,96,12);d.g.fill();d.text(b[0].toUpperCase(),x+20,d.y+16,"700",16,big?"rgba(255,255,255,.75)":C.muted);d.text((b[2]==="+"?"+ ":"")+"R$ "+fmt(b[1]),x+20,d.y+44,"800",n>2?30:34,big?"#fff":C.navy)});d.y+=124;
+  if(os){d.fields([["Forma de pagamento",fu.pgto+(T.ci&&T.ci.cred?" · "+(T.ci.n>1?T.ci.n+"x de R$ "+fmt(T.ci.parc):"à vista")+(T.ci.cli?" (com juros da maquininha)":""):"")],["Documentos",(os?"OS ":"")+uniJoin(uniNums(ms))]],2);
+    if(T.ci&&T.ci.cli)d.note("Juros do cartão","A taxa de "+pctFmt(T.ci.pct)+"% da operadora foi calculada sobre o total das OS: R$ "+fmt(T.ci.acres)+".");
+    if(fu.pgto==="Dinheiro")d.note("Pagamento em dinheiro","Valor único a pagar em dinheiro: R$ "+fmt(T.pay)+", referente às OS "+uniJoin(uniNums(ms))+".");
+    const pixCode=fu.pgto==="Pix"&&T.pay>0?pixPayload(T.pay,"BOREALUNI"+ms.map(x=>x.num).join("")):"";
+    if(pixCode){const qs=250;d.ensure(qs+30);const y0=d.y;d.g.fillStyle=C.ice;d.rr(MX,y0,CW,qs+20,14);d.g.fill();qrDraw(d.g,pixCode,MX+10,y0+10,qs);const tx=MX+qs+40,tw=CW-qs-60;
+      d.text("PAGUE COM PIX · VALOR TOTAL",tx,y0+22,"700",17,C.blue);d.text("R$ "+fmt(T.pay),tx,y0+48,"800",36,C.navy);d.text("Recebedor: "+(pixCfg()||{}).nome,tx,y0+98,"600",17,C.text);
+      d.text("Abra o app do banco → Pix → Ler QR Code.",tx,y0+126,"500",16,C.muted);d.text("Ou use o Pix copia e cola:",tx,y0+150,"500",16,C.muted);
+      const cw=Math.max(30,Math.floor(tw/10.5)),ls=[];for(let i=0;i<pixCode.length;i+=cw)ls.push(pixCode.slice(i,i+cw));ls.slice(0,5).forEach((l,i)=>d.text(l,tx,y0+176+i*20,"500",14,C.text));d.y=y0+qs+44}}
+  else{const rows=parcelTable(T.tot),rh=40;d.ensure(70+rows.length*rh);d.text("FORMAS DE PAGAMENTO DO VALOR TOTAL",MX,d.y,"700",16,C.blue);d.y+=30;
+    rows.forEach((r,i)=>{if(i%2===0){d.g.fillStyle=C.ice;d.rr(MX,d.y,CW,rh,8);d.g.fill()}d.text(r[0],MX+16,d.y+10,"600",19,C.text);if(r[2])d.text(r[2],MX+CW*0.48,d.y+11,"500",18,C.muted);d.text("R$ "+fmt(r[1]),MX+CW-16,d.y+10,"800",19,C.navy,"right");d.y+=rh});
+    d.y+=8;if(rows.length>3){d.text("No crédito de 2x em diante, o valor inclui a taxa da operadora do cartão.",MX,d.y,"500",16,C.muted);d.y+=30}
+    d.note("","Cada orçamento continua separado, com os seus próprios serviços, validade e garantia. Este documento só soma os valores para facilitar a sua decisão.")}
+  const np=d.pages.length;d.pages.forEach((cv,i)=>{const g=cv.getContext("2d");g.textBaseline="top";g.fillStyle=C.blue;g.fillRect(MX,PH-FOOT+18,CW,2);
+    g.font="500 16px "+FONT;g.fillStyle=C.muted;g.textAlign="left";g.fillText(nome+(meta.tel?"  ·  "+meta.tel:"")+(meta.site?"  ·  "+meta.site:""),MX,PH-FOOT+36);
+    g.textAlign="right";g.fillText((os?"Cobrança unificada":"Orçamento unificado")+"  ·  Página "+(i+1)+" de "+np,PW-MX,PH-FOOT+36);g.textAlign="left"});
+  return d.pages}
+async function showUniPdf(key,tipo,ms,fu){const c=clients.find(x=>x.key===key)||{cliNome:ms[0].cliNome};const os=tipo==="os";const pages=await renderUniPDF(c,tipo,ms,fu);const T=uniTotals(ms,fu,os);
+  const name=(os?"Cobranca-unificada_":"Orcamento-unificado_")+slug(c.cliNome)+"_"+today()+".pdf";const pdf=makePdf(pages,name.replace(".pdf",""));review={pdf,name,from:null,saved:false,rec:null};
+  $("#revTitle").textContent=os?"Cobrança unificada · "+ms.length+" OS":"Orçamento unificado · "+ms.length+" orçamentos";$("#revPages").innerHTML="";pages.forEach(cv=>{const im=new Image();im.src=cv.toDataURL("image/jpeg",0.7);im.alt="Página";$("#revPages").appendChild(im)});
+  $("#revInfo").textContent=name+" · "+pages.length+" página"+(pages.length>1?"s":"");$("#revMsg").className="msg";
+  const num=waNum(c.cliTel),fn=first(c.cliNome),emp=cfg.nome||"Boreal Clima";
+  const text=os?"Olá"+(fn?", "+fn:"")+"! Aqui é da "+emp+". Segue a cobrança unificada das OS "+uniJoin(uniNums(ms))+", com o valor total de R$ "+fmt(T.pay)+(fu.pgto==="Pix"?" (o Pix já está no PDF)":"")+". Qualquer dúvida, estamos à disposição!"
+    :"Olá"+(fn?", "+fn:"")+"! Aqui é da "+emp+". Segue o orçamento unificado ("+uniJoin(uniNums(ms))+"), com o valor total de R$ "+fmt(T.tot)+". Qualquer dúvida, é só chamar!";
+  const wa=$("#btnWa");if(num){wa.href=waLink(num,text);wa.target=waTarget();wa.style.display=""}else wa.style.display="none";
+  $("#btnRev").hidden=true;$("#revBack").textContent="Fechar";$("#btnNew2").hidden=true;openM("#mReview")}
 function garPill(d){const g=osGar(d);if(!g)return"";return g.ativa?'<span class="pill ok">🛡️ até '+br(g.fim)+"</span>":'<span class="pill na">garantia vencida</span>'}
 function garBanner(s){const l=s.os.map(d=>({d,g:osGar(d)})).filter(x=>x.g);if(!l.length)return"";const at=l.filter(x=>x.g.ativa).sort((a,b)=>b.g.fim.localeCompare(a.g.fim));
   if(at.length)return at.map(x=>'<div class="gar on">🛡️ Em garantia até <b>'+br(x.g.fim)+"</b> · OS "+pad(x.d.num,4)+" · "+esc((x.d.svc||[]).join(", ")||"serviço")+" ("+esc(x.g.garantia)+")</div>").join("");
@@ -4160,7 +4300,7 @@ $("#teamList").addEventListener("click",async e=>{const b=e.target.closest("[dat
 /* ============================================================
    NUVEM (Supabase): login + sincronização
    ============================================================ */
-const APP_VERSION="Versão 34 · 29/11/2026 · Link e foto nas notas, backup completo, ficha mais limpa";
+const APP_VERSION="Versão 35 · 30/11/2026 · Cobrança e orçamento unificados";
 const SB_URL="https://xipiemiyvrwfxosbfpvl.supabase.co",SB_KEY="sb_publishable_RtUvyM---ErVKDlMnonTVg_AEy9yL5I";
 let sb=null,appStarted=false;
 function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+s.length.toString(36)}
