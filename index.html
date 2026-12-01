@@ -301,6 +301,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 .acct span{flex:1;min-width:180px;color:var(--navy);font-weight:600;font-size:14px;word-break:break-all}
 body.func .adm{display:none!important}
 .fonly{display:none!important}body.func .fonly{display:flex!important}
+.oxadd{display:grid;grid-template-columns:1fr 80px auto;gap:8px;margin:10px 0;align-items:center}
+.cqty{width:72px!important;text-align:center}.oxsrc{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--ice);color:var(--navy);margin-right:4px}.oxsrc.cob{background:#E7F6EE;color:#0E6B3F}
+.estq-low{color:#B42318;font-weight:800}
+.entrow{display:grid;grid-template-columns:1fr 80px 110px 40px;gap:8px;margin-top:8px;align-items:center}
 .maqchips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px;align-items:center}.maqchips:empty{display:none}.maqchips .lbl{font-size:13px;color:var(--muted);font-weight:700;align-self:center;margin-right:2px}
 .maqchips button{border:1.5px solid #BFD3EC;background:#F3F8FF;color:var(--navy);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .maqchips button.on{background:var(--blue);border-color:var(--blue);color:#fff}.maqchips button.new{background:#fff;border-style:dashed}
@@ -653,11 +657,11 @@ body.func .adm{display:none!important}
   </section>
   <section class="card adm" id="osExtra">
     <h2>🔒 Só para você<span class="right" style="font-size:12px;color:var(--muted);font-weight:600">não aparece no PDF</span></h2>
-    <p class="hint" id="oxHead" style="margin:0"></p>
-    <details class="mcat" id="oxDesp"><summary><span class="mcn">💸 Despesas</span><span class="mcc" id="oxDespSum"></span></summary>
-      <div class="mcbody"><div id="oxDespList"></div><button class="btn primary small" type="button" id="oxDespAdd">+ Lançar despesa</button></div></details>
-    <details class="mcat" id="oxMat"><summary><span class="mcn">🧾 MATERIAIS</span><span class="mcc" id="oxMatSum"></span></summary>
-      <div class="mcbody"><div id="oxMatList"></div><button class="btn primary small" type="button" id="oxNotaAdd">🧾 + Nota fiscal</button><button class="btn line small" type="button" id="oxSemNota">📦 + Item sem nota</button></div></details>
+    <p class="hint" id="oxHead" style="margin:0"></p><input type="hidden" data-k="cons">
+    <details class="mcat" id="oxMat" open><summary><span class="mcn">📦 MATERIAIS GASTOS</span><span class="mcc" id="oxMatSum"></span></summary>
+      <div class="mcbody"><div id="oxMatList"></div>
+        <div class="oxadd"><input type="text" id="oxAddNome" list="estqNames" placeholder="Material do estoque (ex.: tubo de cobre 1/4)"><input type="text" id="oxAddQtd" inputmode="decimal" value="1" aria-label="Quantidade"><button class="btn line small" type="button" id="oxAddBtn">+ Adicionar</button></div>
+        <div id="oxNotas"></div><button class="btn ghost small" type="button" id="oxNotaAdd">🧾 + Nota fiscal (compra só para esta OS)</button></div></details>
   </section>
 </main>
 
@@ -685,6 +689,7 @@ body.func .adm{display:none!important}
     <div class="grid">
       <div class="wide maqchips" id="mpMaqs"></div><input type="hidden" data-mp="mid">
       <label class="f wide">Identificação da máquina<input type="text" data-mp="eqId" list="mpEqNames" autocomplete="off" placeholder="Ex.: Split da sala, Quarto casal, Salão 1"></label>
+      <label class="f">Nº de série<input type="text" data-mp="serie"></label>
       <label class="f">Tipo<select data-mp="tipo"><option>Split hi-wall</option><option>Piso-teto</option><option>Cassete</option><option>Janela</option><option>Multi-split</option><option>Outro</option></select></label>
       <label class="f">Tecnologia<select data-mp="tec"><option>Inverter</option><option>Convencional (on/off)</option></select></label>
       <label class="f">Fluido refrigerante (gás)<select data-mp="gas"><option>R-410A</option><option>R-32</option><option>R-22</option></select></label>
@@ -785,10 +790,11 @@ body.func .adm{display:none!important}
   </section>
 
   <section class="card">
-    <h2>🔧 Gastos por OS</h2>
-    <p class="hint">As despesas e os materiais de cada serviço são lançados dentro da OS, nos campos <b>💸 Despesas</b> e <b>🧾 MATERIAIS</b>. Toque numa OS para abrir.</p>
-    <details class="mcat" id="dpoBox"><summary><span class="mcn">💸 Despesas por OS</span><span class="mcc" id="dpoSum"></span></summary><div class="mcbody" id="dpoList"></div></details>
-    <details class="mcat" id="mpoBox"><summary><span class="mcn">🧾 Materiais por OS</span><span class="mcc" id="mpoSum"></span></summary><div class="mcbody" id="mpoList"></div></details>
+    <h2>📦 Estoque</h2>
+    <p class="hint">Compras entram pelo botão <b>+ Entrada de compra</b>. Ao marcar um serviço na OS, os materiais do grupo dele saem do estoque; o que você cobra na OS também sai. O custo vai para a DRE quando a peça é usada.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px"><button class="btn primary small" type="button" id="entAdd">📥 + Entrada de compra</button><button class="btn line small" type="button" id="estAjNew">+ Item / ajuste de quantidade</button></div>
+    <details class="mcat" id="estBox"><summary><span class="mcn">📦 Itens em estoque</span><span class="mcc" id="estSum"></span></summary><div class="mcbody"><input type="search" id="estSearch" placeholder="Buscar material…" style="margin-bottom:8px"><div id="estList"></div></div></details>
+    <details class="mcat" id="mpoBox"><summary><span class="mcn">🔧 Materiais gastos por OS</span><span class="mcc" id="mpoSum"></span></summary><div class="mcbody" id="mpoList"></div></details>
   </section>
 
   <section class="card">
@@ -949,6 +955,31 @@ body.func .adm{display:none!important}
 </div></div>
 
 <!-- Review modal -->
+<div class="modal" id="mEnt"><div class="sheet" style="max-width:640px">
+  <h3 id="entT">📥 Entrada de compra</h3>
+  <p class="hint">Os itens entram no estoque com o custo que você pagou. O valor sai da Conta da empresa.</p>
+  <div class="grid" style="margin-top:8px">
+    <label class="f">Data<input type="date" id="entData"></label>
+    <label class="f">Fornecedor / loja<input type="text" id="entForn"></label>
+    <label class="f wide">🔗 Link da nota fiscal<input type="url" id="entLink" inputmode="url"></label>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 80px 110px 40px;gap:8px;margin-top:12px;font-size:12px;font-weight:700;color:var(--muted)"><span>Material</span><span>Qtd</span><span>Custo unit.</span><span></span></div>
+  <div id="entRows"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><button class="btn ghost small" type="button" id="entRowAdd">+ Item</button><b id="entTot" style="color:var(--navy)"></b></div>
+  <div class="addph" style="margin-top:10px"><label class="btn line small filebtn">📷 Foto da nota<input type="file" accept="image/*" capture="environment" id="entCam"></label><label class="btn line small filebtn">🖼️ Galeria ou PDF<input type="file" accept="image/*,application/pdf" id="entGal"></label></div>
+  <div id="entPrev" style="margin-top:6px"></div>
+  <div class="actions"><button class="btn line" type="button" data-close>Cancelar</button><button class="btn dark" type="button" id="entSave">Salvar entrada</button></div>
+</div></div>
+<div class="modal" id="mAj"><div class="sheet" style="max-width:480px">
+  <h3 id="ajT">Ajustar estoque</h3>
+  <div class="grid" style="margin-top:8px">
+    <label class="f wide">Material<input type="text" id="ajNome" list="estqNames"></label>
+    <label class="f">Quantidade que você tem agora<input type="text" inputmode="decimal" id="ajQtd"><small id="ajQtdH"></small></label>
+    <label class="f">Custo unitário (R$)<input type="text" inputmode="decimal" id="ajCusto"><small>Usado para itens que você já tinha.</small></label>
+    <label class="f">Estoque mínimo<input type="text" inputmode="decimal" id="ajMin"><small>O app avisa quando ficar abaixo.</small></label>
+  </div>
+  <div class="actions"><button class="btn line" type="button" data-close>Cancelar</button><button class="btn dark" type="button" id="ajSave">Salvar</button></div>
+</div></div>
 <div class="modal" id="mLoc"><div class="sheet" style="max-width:600px">
   <h3 id="locT">Novo local</h3>
   <p class="hint" id="locCli" style="margin:0"></p>
@@ -1204,7 +1235,7 @@ body.func .adm{display:none!important}
     <div class="f wide agdi" id="agDayInfo"></div>
     <label class="f wide">Observação<input type="text" id="agObs" placeholder="Ex.: 2 aparelhos, portão azul"></label>
   </div>
-  <datalist id="cliNames"></datalist>
+  <datalist id="cliNames"></datalist><datalist id="estqNames"></datalist>
   <div class="actions"><button class="btn line" data-close>Cancelar</button><button class="btn dark" id="agSave">Salvar</button></div>
 </div></div>
 
@@ -2886,16 +2917,16 @@ function cfgGroupItem(box,it){it=it||{};const r=document.createElement("div");r.
   r.querySelector(".mrm").onclick=()=>{const g=r.closest(".grp");r.remove();grpTotal(g)};
   box.appendChild(r);return r}
 function cfgGroupCard(g,open){g=g||{};const el=document.createElement("details");el.className="mcat grp";if(open)el.open=true;
-  el.innerHTML='<summary><span class="mcn"></span><span class="mcc"></span></summary><div class="mcbody"><div class="grph"><input type="text" data-g="nome" placeholder="Nome do grupo (ex.: Instalação 9.000 BTUs)"><button class="rm" type="button">Excluir</button></div>'+
+  el.innerHTML='<summary><span class="mcn"></span><span class="mcc"></span></summary><div class="mcbody"><div class="grph"><input type="text" data-g="nome" placeholder="Nome do grupo (ex.: Instalação 9.000 BTUs)"><button class="rm" type="button">Excluir</button></div><label class="f" style="margin:6px 0 4px">Serviço que usa este grupo (sai do estoque ao marcar o serviço na OS)<select data-g="svc"><option value="">— nenhum —</option>'+SERVICES.map(x=>"<option>"+x+"</option>").join("")+'</select></label>'+
     '<div class="grow head"><span>Material / peça</span><span>Qtd</span><span>Custo unit. (R$)</span><span></span></div><div class="gitems"></div>'+
     '<div class="gfoot"><button class="btn ghost small gadd" type="button">+ Item no grupo</button><span class="gtot"></span></div></div>';
-  const gn=el.querySelector("[data-g=nome]");gn.value=g.nome||"";el.querySelector(".mcn").textContent=g.nome||"Novo grupo";gn.addEventListener("input",()=>{el.querySelector(".mcn").textContent=gn.value||"Novo grupo"});const box=el.querySelector(".gitems");
+  const gn=el.querySelector("[data-g=nome]");gn.value=g.nome||"";const gsv=el.querySelector("[data-g=svc]");gsv.value=g.svc||"";if(gsv.selectedIndex<0)gsv.value="";el.querySelector(".mcn").textContent=g.nome||"Novo grupo";gn.addEventListener("input",()=>{el.querySelector(".mcn").textContent=gn.value||"Novo grupo"});const box=el.querySelector(".gitems");
   (g.itens&&g.itens.length?g.itens:[{}]).forEach(it=>cfgGroupItem(box,it));
   el.querySelector(".gadd").onclick=()=>cfgGroupItem(box).querySelector("input").focus();
   el.querySelector(".grph .rm").onclick=async()=>{if(await ask("Excluir este grupo?","O grupo "+(el.querySelector("[data-g=nome]").value||"sem nome")+" será apagado.","Excluir"))el.remove()};
   $("#cfgGroups").appendChild(el);grpTotal(el);return el}
 $("#cfgAddGrp").onclick=()=>{const el=cfgGroupCard({},true);el.querySelector("[data-g=nome]").focus();el.scrollIntoView({behavior:"smooth",block:"center"})};
-function readGroups(){return $$("#cfgGroups .grp").map((el,i)=>({nome:el.querySelector("[data-g=nome]").value.trim()||"Grupo "+(i+1),
+function readGroups(){return $$("#cfgGroups .grp").map((el,i)=>({nome:el.querySelector("[data-g=nome]").value.trim()||"Grupo "+(i+1),svc:el.querySelector("[data-g=svc]").value,
   itens:Array.from(el.querySelectorAll(".gitems .grow")).map(r=>({nome:r.querySelector("[data-gi=nome]").value.trim(),qtd:Number(String(r.querySelector("[data-gi=qtd]").value||"1").replace(",","."))||1,custo:parseMoney(r.querySelector("[data-gi=custo]").value)})).filter(x=>x.nome)})).filter(g=>g.itens.length)}
 
 /* group picker */
@@ -2903,9 +2934,13 @@ let grpTarget=null;
 function grpItemCusto(i){if(i.custo!=null&&Number(i.custo))return Number(i.custo);const m=findMat(i.nome);if(m&&matCusto(m))return matCusto(m);return i.preco?r2(i.preco/(1+margem()/100)):0}
 function grpItemVenda(i){return i&&i.venda!=null?Number(i.venda)||0:venda(grpItemCusto(i))}
 function grpSum(g){return (g.itens||[]).reduce((t,i)=>t+(Number(i.qtd)||1)*grpItemVenda(i),0)}
-function openGroupPicker(c){const gs=cfg.grupos||[];if(!gs.length){toast("Nenhum grupo ainda. Crie na aba Financeiro → Grupos de materiais.");return}grpTarget=c;
+function openGroupPicker(c){grpConsCb=null;$("#mGrp h3").textContent="Adicionar grupo de materiais";const gs=cfg.grupos||[];if(!gs.length){toast("Nenhum grupo ainda. Crie na aba Financeiro → Grupos de materiais.");return}grpTarget=c;
   $("#grpList").innerHTML=gs.map((g,i)=>'<button class="gpick" type="button" data-gi="'+i+'"><b>'+esc(g.nome)+'</b><span>'+g.itens.length+" ite"+(g.itens.length===1?"m":"ns")+" · R$ "+fmt(grpSum(g))+"</span></button>").join("");openM("#mGrp")}
-$("#grpList").addEventListener("click",e=>{const b=e.target.closest("[data-gi]");if(!b||!grpTarget)return;const g=cfg.grupos[+b.dataset.gi];grpTarget.addGroup(g);closeM($("#mGrp"));toast(g.nome+": "+g.itens.length+" ite"+(g.itens.length===1?"m":"ns")+" adicionado"+(g.itens.length===1?"":"s"))});
+let grpConsCb=null;
+function openGrpCons(gs,svc,cb){grpConsCb={gs,cb};$("#mGrp h3").textContent="Qual grupo de materiais para "+svc+"?";
+  $("#grpList").innerHTML=gs.map((g,i)=>'<button class="gpick" type="button" data-gc="'+i+'"><b>'+esc(g.nome)+"</b><span>"+g.itens.length+" ite"+(g.itens.length===1?"m":"ns")+"</span></button>").join("");openM("#mGrp")}
+$("#grpList").addEventListener("click",e=>{const c=e.target.closest("[data-gc]");if(c&&grpConsCb){const g=grpConsCb.gs[+c.dataset.gc],cb=grpConsCb.cb;grpConsCb=null;closeM($("#mGrp"));$("#mGrp h3").textContent="Adicionar grupo de materiais";cb(g);return}
+  const b=e.target.closest("[data-gi]");if(!b||!grpTarget)return;const g=cfg.grupos[+b.dataset.gi];grpTarget.addGroup(g);closeM($("#mGrp"));toast(g.nome+": "+g.itens.length+" ite"+(g.itens.length===1?"m":"ns")+" adicionado"+(g.itens.length===1?"":"s"))});
 
 /* ---------- signature pads ---------- */
 function Pad(canvas){
@@ -3007,7 +3042,7 @@ function FormCtl(type){
       el.innerHTML="🏦 <b>"+esc(g.nome)+"</b>: "+(cb.pct?esc(cb.txt)+".":svcs.length?"nenhum desconto para este serviço.":"marque o tipo de serviço para aplicar os benefícios.")+(cb.rev?"<br>🎁 <b>Inclui "+esc(cb.revTxt||"revisão técnica grátis")+".</b> Faça o relatório na aba <b>Manutenção preventiva</b>."+(cb.revNote?" "+esc(cb.revNote):""):cb.revNote&&svcs.includes(SV_HIG)?"<br>"+esc(cb.revNote):"");q(".totbox").after(el)}
     if(isOS&&!g){const gc=convDono(nk,(q('[data-k="cliTel"]')||{}).value);if(gc){const vv=convVales(gc,st.docId);const el=document.createElement("p");el.className="hint ignote";el.style.marginTop="8px";
       el.innerHTML="🏦 <b>"+esc(gc.nome)+"</b> · vales: "+vv.saldo+" disponíve"+(vv.saldo===1?"l":"is")+(vg?" · <b>"+pctFmt(pct)+"% aplicado nesta "+esc(vv.rw.svc.toLowerCase())+"</b>":vv.saldo&&!svcs.includes(vv.rw.svc)?" · marque "+esc(vv.rw.svc)+" para usar":"")+" · faltam "+vv.falta+" cliente"+(vv.falta===1?"":"s")+" com OS concluída para o próximo vale.";q(".totbox").after(el)}}
-    cardUI(tot);return tot}
+    cardUI(tot);if(isOS){clearTimeout(st._oxT);st._oxT=setTimeout(()=>{try{const ae=document.activeElement;if(!(ae&&ae.closest&&ae.closest("#osExtra")))renderOsExtra()}catch(_){}},200)}return tot}
   let lastTot=0;
   function cardUI(tot){const box=q(".cardbox");if(!box)return;
     if(isOS){const g=k=>(q('[data-k='+k+']')||{}).value||"";const f={pgto:g("pgto"),parcelas:g("parcelas"),juros:g("juros"),pgMix:g("pgMix")};const cred=f.pgto==="Cartão de crédito",card=/^Cartão/.test(f.pgto),mix=f.pgto==="Combinado";
@@ -3052,7 +3087,8 @@ function FormCtl(type){
     '<label class="f">Tipo<select data-e="tipo">'+TIPOS.map(t=>"<option>"+t+"</option>").join("")+'</select></label>'+
     '<label class="f">Marca<input type="text" data-e="marca" placeholder="Ex.: LG, Samsung, Midea"></label>'+
     '<label class="f">Capacidade (BTU/h)<select data-e="btus">'+BTUS.map(b=>'<option value="'+b+'">'+(b||"—")+"</option>").join("")+'</select></label>'+
-    '<label class="f">Modelo / Nº de série<input type="text" data-e="modelo"></label>'+
+    '<label class="f">Modelo<input type="text" data-e="modelo"></label>'+
+    '<label class="f">Nº de série<input type="text" data-e="serie"></label>'+
     '<label class="f">Ambiente<input type="text" data-e="amb" placeholder="Ex.: Quarto casal, Sala"></label>'+
     '<label class="f">Gás<select data-e="gas">'+GASES.map(g=>'<option value="'+g+'">'+(g||"—")+"</option>").join("")+'</select></label><input type="hidden" data-e="mid"></div>';
     el.querySelectorAll("[data-e]").forEach(i=>{if(d[i.dataset.e]!=null)i.value=d[i.dataset.e];if(i.tagName==="SELECT"&&i.selectedIndex<0)i.selectedIndex=0});
@@ -3072,16 +3108,22 @@ function FormCtl(type){
   q(".maqchips:not(.locchips)").addEventListener("click",e=>{const nb=e.target.closest("[data-maqnew]");if(nb){addEquip();saveDraft();const r=qq(".equip");r[r.length-1].scrollIntoView({behavior:"smooth",block:"center"});return}
     const b=e.target.closest("[data-maq]");if(!b)return;const c=clients.find(x=>x.key===norm(nameIn.value));const m=c&&(c.maqs||[]).find(x=>x.id===b.dataset.maq);if(!m)return;
     if(rawEq().some(x=>x.mid===m.id)){toast(maqNome(m)+" já está nesta "+(isOS?"OS":"proposta"));return}
-    const d={tipo:m.tipo,marca:m.marca,btus:m.btus,modelo:m.modelo||m.serie||"",amb:m.amb||m.nome||"",gas:m.gas||"",mid:m.id};
+    const d={tipo:m.tipo,marca:m.marca,btus:m.btus,modelo:m.modelo||"",serie:m.serie||"",amb:m.amb||m.nome||"",gas:m.gas||"",mid:m.id};
     const rows=qq(".equip"),emp=rows.find(r=>[...r.querySelectorAll("[data-e]")].every(i=>i.tagName==="SELECT"||!i.value));
     if(emp){emp.querySelectorAll("[data-e]").forEach(i=>{if(d[i.dataset.e]!=null)i.value=d[i.dataset.e];if(i.tagName==="SELECT"&&i.selectedIndex<0)i.selectedIndex=0});maqChips()}else addEquip(d);saveDraft();toast("❄️ "+maqNome(m)+" adicionada")});
   function rawEq(){return qq(".equip").map(e=>{const o={};e.querySelectorAll("[data-e]").forEach(i=>o[i.dataset.e]=i.value);return o})}
-  function getEquips(){return rawEq().map(o=>{Object.keys(o).forEach(k=>o[k]=String(o[k]).trim());return o}).filter(o=>o.marca||o.btus||o.modelo||o.amb)}
+  function getEquips(){return rawEq().map(o=>{Object.keys(o).forEach(k=>o[k]=String(o[k]).trim());return o}).filter(o=>o.marca||o.btus||o.modelo||o.amb||o.serie)}
   q(".addEq").onclick=()=>{addEquip();saveDraft()};
 
   /* services */
   function renderChips(){q(".svcChips").innerHTML=SERVICES.map(s=>'<button type="button" class="chip" aria-pressed="'+st.services.has(s)+'">'+s+"</button>").join("");
-    qq(".svcChips .chip").forEach(b=>b.onclick=()=>{const s=b.textContent;st.services.has(s)?st.services.delete(s):st.services.add(s);b.setAttribute("aria-pressed",st.services.has(s));renderChecks();recalc();saveDraft()})}
+    qq(".svcChips .chip").forEach(b=>b.onclick=()=>{const s=b.textContent;st.services.has(s)?st.services.delete(s):st.services.add(s);b.setAttribute("aria-pressed",st.services.has(s));renderChecks();recalc();saveDraft();try{consSvc(s,st.services.has(s))}catch(e){console.warn(e)}})}
+  function consGet(){const h=q('[data-k=cons]');return h?mixParse(h.value):[]}
+  function consSet(a){const h=q('[data-k=cons]');if(!h)return;h.value=JSON.stringify(a);saveDraft();try{renderOsExtra()}catch(_){}}
+  function consSvc(s,on){if(!isOS||!q('[data-k=cons]'))return;if(!on){const a=consGet(),b=a.filter(x=>x.src!==s);if(b.length!==a.length)consSet(b);return}
+    const gs=(cfg.grupos||[]).filter(g=>g.svc===s&&(g.itens||[]).length);if(!gs.length)return;
+    const add=g=>{const b=consGet().filter(x=>x.src!==s);(g.itens||[]).forEach(it=>{const e=b.find(x=>x.src===s&&norm(x.nome)===norm(it.nome));if(e)e.qtd=r2(e.qtd+(Number(it.qtd)||1));else b.push({nome:it.nome,qtd:Number(it.qtd)||1,custo:grpItemCusto(it),src:s,grupo:g.nome})});consSet(b);toast("📦 "+g.nome+": materiais anotados em MATERIAIS GASTOS")};
+    if(gs.length===1)add(gs[0]);else openGrpCons(gs,s,add)}
 
   /* checklist (OS) */
   function visSvcs(){return SERVICES.filter(s=>st.services.has(s)&&CHECKLISTS[s])}
@@ -3185,7 +3227,7 @@ function FormCtl(type){
     refOrc:st.refOrc,refOrcId:st.refOrcId,docId:st.docId,assinadoEm:st.assinadoEm,criadoEm:st.criadoEm}}
 
   async function record(D){
-    const key=norm(D.f.cliNome);const cRec=await upsertClient(D.f.locId&&D.f.locId!=="p"?Object.assign({},D.f,{cliEnd:"",cliBairro:"",cliCidade:"",cliUf:"",cliCep:""}):D.f);try{await maqFromEq(cRec,D.eq,D.f.locId||"p");const rows=qq(".equip").filter(r=>{const o={};r.querySelectorAll("[data-e]").forEach(i=>o[i.dataset.e]=String(i.value).trim());return o.marca||o.btus||o.modelo||o.amb});rows.forEach((r,i)=>{const e=(D.eq||[])[i],h=r.querySelector("[data-e=mid]");if(e&&e.mid&&h)h.value=e.mid});maqChips()}catch(e){console.warn(e)}
+    const key=norm(D.f.cliNome);const cRec=await upsertClient(D.f.locId&&D.f.locId!=="p"?Object.assign({},D.f,{cliEnd:"",cliBairro:"",cliCidade:"",cliUf:"",cliCep:""}):D.f);if(isOS){D.consumo=osConsumo(mixParse(D.f.cons),D.mats);D.estq=true}try{await maqFromEq(cRec,D.eq,D.f.locId||"p");const rows=qq(".equip").filter(r=>{const o={};r.querySelectorAll("[data-e]").forEach(i=>o[i.dataset.e]=String(i.value).trim());return o.marca||o.btus||o.modelo||o.amb||o.serie});rows.forEach((r,i)=>{const e=(D.eq||[])[i],h=r.querySelector("[data-e=mid]");if(e&&e.mid&&h)h.value=e.mid});maqChips()}catch(e){console.warn(e)}
     const id=st.docId||uid();const ex=docs.find(x=>x.id===id);
     const total=r2(D.mats.reduce((s,m)=>s+m.sub,0)+parseMoney(D.f.valor)-parseMoney(D.f.descVal)-parseMoney(D.f.credUsado));
     const cl0=clients.find(c=>c.key===key);const prevOS=cl0?docs.filter(d=>d.cli===key&&osDone(d)&&d.id!==(st.docId||"")).length:0;
@@ -3225,7 +3267,7 @@ function FormCtl(type){
   }
   function syncNum(){if(!st.numFixed){const n=nextFree();if(n!==st.num){st.num=n;writeDraft()}}refreshTexts()}
   function onShow(){Object.values(pads).forEach(p=>p.setup());syncNum();updateProg()}
-  const api={syncNum,type,st,pads,fresh,newDoc,applyData,generate,hasUnsaved,numStr,refreshTexts,updateProg,onShow,clientMatch,flush,setField,recalc,addGroup,matCount:()=>getMats().length};
+  const api={syncNum,type,st,pads,fresh,newDoc,applyData,generate,hasUnsaved,numStr,refreshTexts,updateProg,onShow,clientMatch,flush,setField,recalc,addGroup,matCount:()=>getMats().length,consGet,consSet,matsNow:()=>getMats()};
   return api;
 }
 
@@ -3294,7 +3336,7 @@ class Doc{
 function pdfEquip(d,eqs){if(!eqs.length)return;d.section("Equipamentos");
   const cols=[["#",50],["Tipo",230],["Marca",200],["BTU/h",150],["Modelo / Série",230],["Ambiente",CW-860]];
   d.ensure(60);let x=MX;d.g.fillStyle=C.ice;d.rr(MX,d.y,CW,44,8);d.g.fill();cols.forEach(([t,w])=>{d.text(t.toUpperCase(),x+12,d.y+13,"700",16,C.navy);x+=w});d.y+=50;
-  eqs.forEach((e,i)=>{const vals=[String(i+1),e.tipo,e.marca,e.btus,e.modelo,e.amb];const wr=vals.map((v,k)=>d.wrap(v||"—",cols[k][1]-20,"500",21));const h=Math.max(...wr.map(w=>w.length))*28+20;
+  eqs.forEach((e,i)=>{const vals=[String(i+1),e.tipo,e.marca,e.btus,[e.modelo,e.serie?"S/N "+e.serie:""].filter(Boolean).join(" · "),e.amb];const wr=vals.map((v,k)=>d.wrap(v||"—",cols[k][1]-20,"500",21));const h=Math.max(...wr.map(w=>w.length))*28+20;
     d.ensure(h);x=MX;wr.forEach((ls,k)=>{ls.forEach((l,j)=>d.text(l,x+12,d.y+10+j*28,k===0?"700":"500",21,C.text));x+=cols[k][1]});d.y+=h;d.g.fillStyle=C.line;d.g.fillRect(MX,d.y,CW,1.5)});
   d.y+=30}
 function pdfServ(d,svc,title){d.section(title);if(!svc.length)return;d.ensure(60);let x=MX,y=d.y;
@@ -3806,7 +3848,7 @@ function finMonthBase(ym){const os=docs.filter(d=>osPago(d)&&osYM(d)===ym).map(f
 const CAIXAS={mat:"Materiais",boreal:"Caixa da Boreal",manut:"Caixa de manutenção",lucro:"Lucro / Salário"};
 const TETO_GAR=10000,TETO_DEP=30000;
 const CAT_SERV=["Combustível","Alimentação","Estacionamento / pedágio","Imprevisto","Material extra","Outros"];
-const CAT_EMP=["Veículo","Ferramentas","Telefone / internet","Contador","Propaganda","Documentos / taxas","Aluguel","Outros"];
+const CAT_EMP=["Combustível","Alimentação","Estacionamento / pedágio","Veículo","Ferramentas","Telefone / internet","Contador","Propaganda","Documentos / taxas","Aluguel","Outros"];
 const FONTE={boreal:"Caixa Boreal",gar:"Reserva de garantia",dep:"Reserva de depreciação"};
 function finCfg(){if(!cfg.fin||typeof cfg.fin!=="object")cfg.fin={};const f=cfg.fin;if(!f.mes||typeof f.mes!=="object")f.mes={};if(!Array.isArray(f.fixas))f.fixas=[];return f}
 async function saveFinCfg(){cfg.atualizadoEm=Date.now();LS.set("boreal_cfg",cfg);await DB.mark("cfg","main")}
@@ -3821,13 +3863,13 @@ function finYMs(upTo){const st=new Set();docs.filter(osPago).forEach(d=>st.add(o
   const l=[...st].filter(m=>/^\d{4}-\d{2}$/.test(m)&&m<=upTo).sort();const out=[];let m=l.length?l[0]:upTo;let g=0;while(m<=upTo&&g<600){out.push(m);m=ymShift(m,1);g++}return out.length?out:[upTo]}
 function dreMes(ym){const os=docs.filter(d=>osPago(d)&&osYM(d)===ym).map(finOS).sort((a,b)=>(a.data||"").localeCompare(b.data||"")||(a.num-b.num));
   const L=lancMes(ym),NM=notas.filter(n=>String(n.data||"").slice(0,7)===ym),nv=n=>Number(n.valor)||0,sN=a=>r2(a.reduce((t,n)=>t+nv(n),0));
-  const nf=sN(NM.filter(n=>!n.semNota)),matN=sN(NM.filter(n=>n.osId)),nfEmp=sN(NM.filter(n=>!n.osId&&!n.semNota));
+  const nf=sN(NM.filter(n=>!n.semNota)),consM=r2(docs.filter(d=>d.type==="os"&&d.payload&&d.payload.estq&&String(((d.payload.f||{}).data)||d.data||"").slice(0,7)===ym).reduce((t,d)=>t+consCost(d),0)),matN=r2(sN(NM.filter(n=>n.osId))+consM),nfEmp=sN(NM.filter(n=>!n.osId&&!n.semNota&&!(Array.isArray(n.itens)&&n.itens.length)));
   const sum=(arr,f)=>r2(arr.reduce((t,x)=>t+f(x),0));
   const rb=sum(os,o=>o.bruto+o.desc+(o.juros||0)),jur=sum(os,o=>o.juros||0),desc=sum(os,o=>o.desc),das=mesVal("das",ym);
   const mat=matN,tx=sum(os,o=>o.taxa),gs=sum(L.filter(x=>x.tipo==="servico"&&x.fonte==="boreal"),x=>x.valor),rl=r2(rb-jur-tx-desc-das),lb=r2(rl-mat-gs);
   const FX=fixasMes(ym),fx=sum(FX,x=>x.v),outras=r2(sum(L.filter(x=>x.tipo==="empresa"&&x.fonte==="boreal"),x=>x.valor)+nfEmp),dep=mesVal("dep",ym),pro=mesVal("pro",ym);
   const res=r2(lb-fx-outras-dep-pro),rend=mesVal("rend",ym),luc=r2(res+rend);
-  os.forEach(o=>{o.custo=sN(notas.filter(n=>n.osId===o.id));o.gastos=sum(L.filter(x=>x.tipo==="servico"&&x.osId===o.id),x=>x.valor);o.lucro=r2(o.bruto-o.custo-o.taxa-o.gastos)});
+  os.forEach(o=>{o.custo=r2(sN(notas.filter(n=>n.osId===o.id))+consCost(docs.find(d=>d.id===o.id)));o.gastos=sum(L.filter(x=>x.tipo==="servico"&&x.osId===o.id),x=>x.valor);o.lucro=r2(o.bruto-o.custo-o.taxa-o.gastos)});
   let inC=0,inD=0,outC=0,outD=0;os.forEach(o=>{const v=r2(o.bruto-o.taxa),dn=Math.min(v,o.din||0);inD+=dn;inC+=r2(v-dn)});
   L.forEach(x=>{if(x.tipo==="mov"){if(x.de==="din"){outD+=x.valor;inC+=x.valor}else{outC+=x.valor;inD+=x.valor}}else if(x.pago==="din")outD+=x.valor;else outC+=x.valor});
   outC+=nf+das+pro+fx;inC+=rend;
@@ -3873,7 +3915,7 @@ function renderFin(){try{renderArec();renderOsExtra()}catch(e){console.warn(e)}
   const row=(l,v,c,cmp)=>'<div class="'+(c||"")+'"><span>'+l+(cmp!=null&&cmp!==undefined?"<small>"+(cmp>0?"+":"")+cmp+"% vs mês anterior</small>":"")+'</span><span class="'+(c?"":v<0?"neg":"")+'">'+(v<0?"− R$ "+fmt(-v):"R$ "+fmt(v))+"</span></div>";
   const lineN=(l,v)=>v?row(l,-v):"";
   $("#finDre").innerHTML='<div class="dre">'+row("Receita bruta (o que os clientes pagaram)",D.rb,"",pct(D.rb,P.rb))+(D.jur+D.tx?row("− Taxa da maquininha"+(D.jur&&D.tx?"<small>R$ "+fmt(D.jur)+" paga pelo cliente · R$ "+fmt(D.tx)+" paga por você</small>":D.jur?"<small>paga pelo cliente</small>":"<small>paga por você</small>"),-r2(D.jur+D.tx)):"")+lineN("− Descontos de indicação",D.desc)+row("− DAS (MEI)",-D.das)+row("= Receita líquida <small>o que entrou de verdade</small>",D.rl,"sub")+
-    row("− Materiais (preço de custo)",-D.mat)+row("− Despesas das OS",-D.gs)+row("= Lucro bruto",D.lb,"sub")+
+    row("− Materiais (preço de custo)",-D.mat)+(D.gs?row("− Despesas das OS",-D.gs):"")+row("= Lucro bruto",D.lb,"sub")+
     row("− Despesas fixas",-D.fx)+lineN("− Outras despesas da empresa",D.outras)+row("− Depreciação",-D.dep)+row("− Pró-labore",-D.pro)+row("= Resultado do trabalho",D.res,"sub")+
     row("+ Rendimentos financeiros",D.rend)+'<div class="fin'+(D.luc<0?" bad":"")+'"><span>= Lucro líquido · margem '+D.margem+"%"+(pct(D.luc,P.luc)!=null&&P.luc?"<small>"+(pct(D.luc,P.luc)>0?"+":"")+pct(D.luc,P.luc)+"% vs mês anterior</small>":"")+'</span><span>'+(D.luc<0?"− R$ "+fmt(-D.luc):"R$ "+fmt(D.luc))+"</span></div></div>"+
     '<p class="hint" style="margin-top:8px">Acumulado de '+finYM.slice(0,4)+": receita "+mR(r.ano.rb)+" · lucro líquido "+mR(r.ano.luc)+(r.est?" · * algumas OS têm material sem custo cadastrado (custo estimado).":"")+"</p>";
@@ -3907,7 +3949,7 @@ function notasDoMes(ym){return notas.filter(n=>String(n.data||"").slice(0,7)===y
 function renderNotas(){const list=notasDoMes(finYM).filter(n=>!n.osId),tot=list.reduce((s,n)=>s+(Number(n.valor)||0),0);
   $("#notasTitle").textContent="🧾 Notas de "+MESES[+finYM.slice(5)-1].toLowerCase()+" de "+finYM.slice(0,4);
   $("#notasSum").textContent=list.length?list.length+" nota"+(list.length>1?"s":"")+" · R$ "+fmt(tot):"nenhuma";try{renderPorOS()}catch(e){console.warn(e)}
-  $("#notasList").innerHTML=list.length?list.map(n=>'<div class="nrow"><div class="nic">'+(n.mime==="application/pdf"?"📄":"🧾")+'</div><div class="ni"><b>'+esc(n.fornecedor||"Nota fiscal")+'</b><span>'+br(n.data)+(n.obs?" · "+esc(n.obs):"")+'</span></div><div class="nv">R$ '+fmt(n.valor)+'</div><div class="na">'+
+  $("#notasList").innerHTML=list.length?list.map(n=>'<div class="nrow"><div class="nic">'+(n.mime==="application/pdf"?"📄":"🧾")+'</div><div class="ni"><b>'+esc(n.fornecedor||"Nota fiscal")+'</b><span>'+br(n.data)+(Array.isArray(n.itens)&&n.itens.length?" · 📦 entrada de estoque · "+n.itens.length+" ite"+(n.itens.length>1?"ns":"m"):"")+(n.obs&&!(n.itens&&n.itens.length)?" · "+esc(n.obs):"")+'</span></div><div class="nv">R$ '+fmt(n.valor)+'</div><div class="na">'+
     (n.file?'<button class="btn ghost small" type="button" data-nver="'+n.id+'">Ver</button>':"")+(linkOk(n.link)?'<a class="btn ghost small" target="_blank" rel="noopener" href="'+esc(n.link)+'">🔗 Link</a>':"")+'<button class="btn line small" type="button" data-nedit="'+n.id+'">Editar</button><button class="btn danger small" type="button" data-ndel="'+n.id+'" aria-label="Excluir">✕</button></div></div>').join("")
     :'<p class="hint" style="margin:6px 0">Nenhuma nota anexada neste mês.</p>'}
 async function imgToData(file,max,q){const url=URL.createObjectURL(file);try{const im=await loadImg(url);const s=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement("canvas");
@@ -3947,7 +3989,7 @@ $("#verSave").onclick=async()=>{if(!verCur)return;const isPdf=verCur.file.starts
   try{await saveFile(dataURLtoBlob(verCur.file),name)}catch(e){toast("Não consegui salvar o arquivo")}};
 $("#notasList").addEventListener("click",async e=>{const v=e.target.closest("[data-nver]"),ed=e.target.closest("[data-nedit]"),d=e.target.closest("[data-ndel]");
   if(v){const n=notas.find(x=>x.id===v.dataset.nver);if(n){v.disabled=true;try{await verNota(n)}finally{v.disabled=false}}}
-  if(ed){const n=notas.find(x=>x.id===ed.dataset.nedit);if(n)openNota(n)}
+  if(ed){const n=notas.find(x=>x.id===ed.dataset.nedit);if(n){if(Array.isArray(n.itens)&&n.itens.length)openEnt(n);else openNota(n)}}
   if(d){const n=notas.find(x=>x.id===d.dataset.ndel);if(n&&await ask("Excluir esta nota?",(n.fornecedor||"Nota fiscal")+" de "+br(n.data)+" será apagada de todos os aparelhos.","Excluir")){await DB.del("notas",n.id);notas=await DB.all("notas");renderNotas();toast("Nota excluída")}}});
 
 /* editores (materiais e grupos) com salvamento automático */
@@ -4248,7 +4290,7 @@ async function locDelete(key,lid){const c=clients.find(x=>x.key===key);if(!c||!l
 function maqNome(m){return m.nome||m.amb||m.tipo||"Ar-condicionado"}
 function maqDesc(m){return[m.tipo,m.marca,m.btus?m.btus+" BTU":"",m.gas,m.amb&&m.amb!==m.nome?m.amb:""].filter(Boolean).join(" · ")}
 function maqSig(x){return[norm(x.tipo||""),norm(x.marca||""),String(x.btus||""),norm(x.amb||x.nome||"")].join("|")}
-function maqHist(c,m){return docs.filter(d=>d.cli===c.key&&d.payload&&(d.type==="mp"?(()=>{const f=d.payload.f||{};return f.mid===m.id||(!f.mid&&norm(f.eqId||"")===norm(m.nome||""))})():(d.payload.eq||[]).some(e=>e.mid===m.id||(!e.mid&&m.sig0&&maqSig(e)===m.sig0)))).sort((a,b)=>(b.data||"").localeCompare(a.data||""))}
+function maqHist(c,m){return docs.filter(d=>d.cli===c.key&&d.payload&&(d.type==="mp"?(()=>{const f=d.payload.f||{};return f.mid===m.id||(m.alias||[]).includes(f.mid)||(!f.mid&&norm(f.eqId||"")===norm(m.nome||""))})():(d.payload.eq||[]).some(e=>e.mid===m.id||(m.alias||[]).includes(e.mid)||(!e.mid&&m.sig0&&maqSig(e)===m.sig0)))).sort((a,b)=>(b.data||"").localeCompare(a.data||""))}
 function maqInfo(c,m){const H=maqHist(c,m).filter(d=>d.type!=="orc"),last=H[0]||null;if(!last)return{H,last:null,prox:null,venc:false};
   const lp=last.type==="os"&&last.payload.f&&last.payload.f.proxManut;const prox=lp||addMonths(last.data||today(),Number(cfg.meses||6));return{H,last,prox,venc:prox<today()}}
 function maqBox(c){const L=Array.isArray(c.maqs)?c.maqs:[];const inf=L.map(m=>({m,i:maqInfo(c,m)})),nv=inf.filter(x=>x.i.venc).length;
@@ -4278,21 +4320,23 @@ async function cliSave(c){c.atualizadoEm=Date.now();await DB.put("clients",c);cl
 $("#maqSave").onclick=async()=>{if(!maqEd)return;const c=clients.find(x=>x.key===maqEd.key);if(!c)return;const L=Array.isArray(c.maqs)?c.maqs.slice():[];
   const v={nome:$("#maqNome").value.trim(),tipo:$("#maqTipo").value,marca:$("#maqMarca").value.trim(),btus:$("#maqBtus").value,gas:$("#maqGas").value,modelo:$("#maqModelo").value.trim(),serie:$("#maqSerie").value.trim(),tensao:$("#maqTensao").value,amb:$("#maqAmb").value.trim(),inst:$("#maqInst").value,obs:$("#maqObs").value.trim(),foto:maqFoto||"",loc:$("#maqLoc").value||"p"};
   if(!v.nome){toast("Dê um nome para a máquina (ex.: Split da sala)");$("#maqNome").focus();return}
-  if(!maqEd.mid){const dup=L.find(x=>norm(x.nome||"")===norm(v.nome)||maqSig(x)===maqSig(v));if(dup&&!(await ask("Máquina repetida?","Parece ser "+maqNome(dup)+" ("+(maqDesc(dup)||"já cadastrada")+"), que já está na ficha. Cadastrar mesmo assim?","Cadastrar mesmo assim","Voltar")))return}
+  if(v.serie){const sm=L.find(x=>x.id!==maqEd.mid&&x.serie&&norm(x.serie)===norm(v.serie));if(sm){toast("Já existe a máquina "+maqNome(sm)+" com esse nº de série");$("#maqSerie").focus();return}}
+  if(!maqEd.mid&&!v.serie){const dup=L.find(x=>norm(x.nome||"")===norm(v.nome)||maqSig(x)===maqSig(v));if(dup&&!(await ask("Máquina repetida?","Parece ser "+maqNome(dup)+" ("+(maqDesc(dup)||"já cadastrada")+"), que já está na ficha. Cadastrar mesmo assim?","Cadastrar mesmo assim","Voltar")))return}
   if(maqEd.mid){const m=L.find(x=>x.id===maqEd.mid);Object.assign(m,v,{atualizadoEm:Date.now()})}else L.push(Object.assign({id:"m"+uid(),criadoEm:Date.now()},v));
   c.maqs=L;await cliSave(c);closeM($("#mMaq"));renderClientes();toast("Máquina salva")};
 $("#maqDel").onclick=async()=>{if(!maqEd||!maqEd.mid)return;const c=clients.find(x=>x.key===maqEd.key);const m=c&&(c.maqs||[]).find(x=>x.id===maqEd.mid);if(!m)return;
   if(!(await ask("Excluir a máquina "+maqNome(m)+"?","Ela sai da ficha de "+c.cliNome+". As OS e preventivas antigas continuam guardadas.","Excluir")))return;c.maqs=c.maqs.filter(x=>x.id!==m.id);await cliSave(c);closeM($("#mMaq"));renderClientes();toast("Máquina excluída")};
 async function maqFromEq(c,eqs,loc){if(!c||!Array.isArray(eqs)||!eqs.length)return;const L=Array.isArray(c.maqs)?c.maqs:[];let ch=false;
-  for(const e of eqs){if(!(e.marca||e.btus||e.modelo||e.amb))continue;let m=e.mid&&L.find(x=>x.id===e.mid);
-    if(m){["tipo","marca","btus","gas","amb"].forEach(k=>{if(e[k]&&m[k]!==e[k]){m[k]=e[k];ch=true}});if(e.modelo&&e.modelo!==m.modelo&&e.modelo!==m.serie){m.modelo=e.modelo;ch=true}continue}
-    const dup=L.find(x=>maqSig(x)===maqSig(e));
+  for(const e of eqs){if(!(e.marca||e.btus||e.modelo||e.amb||e.serie))continue;let m=e.mid&&L.find(x=>x.id===e.mid);
+    if(!m&&e.serie)m=L.find(x=>x.serie&&norm(x.serie)===norm(e.serie));if(m)e.mid=m.id;
+    if(m){["tipo","marca","btus","gas","amb","serie"].forEach(k=>{if(e[k]&&m[k]!==e[k]){m[k]=e[k];ch=true}});if(e.modelo&&e.modelo!==m.modelo){m.modelo=e.modelo;ch=true}continue}
+    const dup=e.serie?null:L.find(x=>maqSig(x)===maqSig(e));
     if(dup&&await askBase("Máquina já cadastrada?","Parece ser "+maqNome(dup)+" ("+(maqDesc(dup)||"")+"), que já está na ficha de "+c.cliNome+". Usar o cadastro dela?","Usar a cadastrada","Cadastrar como nova")){e.mid=dup.id;continue}
-    const nm={id:"m"+uid(),nome:e.amb||e.tipo||"Ar-condicionado",tipo:e.tipo||"",marca:e.marca||"",btus:e.btus||"",modelo:e.modelo||"",gas:e.gas||"",amb:e.amb||"",loc:loc||"p",criadoEm:Date.now()};L.push(nm);e.mid=nm.id;ch=true}
+    const nm={id:"m"+uid(),nome:e.amb||e.tipo||"Ar-condicionado",tipo:e.tipo||"",marca:e.marca||"",btus:e.btus||"",modelo:e.modelo||"",serie:e.serie||"",gas:e.gas||"",amb:e.amb||"",loc:loc||"p",criadoEm:Date.now()};L.push(nm);e.mid=nm.id;ch=true}
   if(ch){c.maqs=L;await cliSave(c)}}
 async function maqFromMp(c,f){if(!c||!f.eqId)return;const L=Array.isArray(c.maqs)?c.maqs:[];const tens=f.vnom?f.vnom+" V":"";
-  const up=m=>{Object.assign(m,{nome:f.eqId.trim(),tipo:f.tipo||m.tipo,marca:f.marca||m.marca,btus:f.btus||m.btus,modelo:f.modelo||m.modelo,gas:f.gas||m.gas,tec:f.tec||m.tec,inom:f.inom||m.inom,tensao:tens||m.tensao})};
-  let m=f.mid&&L.find(x=>x.id===f.mid);
+  const up=m=>{Object.assign(m,{nome:f.eqId.trim(),tipo:f.tipo||m.tipo,marca:f.marca||m.marca,btus:f.btus||m.btus,modelo:f.modelo||m.modelo,serie:f.serie||m.serie||"",gas:f.gas||m.gas,tec:f.tec||m.tec,inom:f.inom||m.inom,tensao:tens||m.tensao})};
+  let m=f.mid&&L.find(x=>x.id===f.mid);if(!m&&f.serie)m=L.find(x=>x.serie&&norm(x.serie)===norm(f.serie));
   if(!m){const dup=L.find(x=>norm(x.nome||"")===norm(f.eqId));if(dup&&await askBase("Máquina já cadastrada?","Parece ser "+maqNome(dup)+" ("+(maqDesc(dup)||"")+"), que já está na ficha de "+c.cliNome+". Usar o cadastro dela?","Usar a cadastrada","Cadastrar como nova"))m=dup}
   if(!m){m={id:"m"+uid(),criadoEm:Date.now(),amb:"",loc:f.locId||"p"};L.push(m)}up(m);f.mid=m.id;const el=$('#pg-mp [data-mp=mid]');if(el)el.value=m.id;c.maqs=L;await cliSave(c)}
 function mpFillClient(c){const set=(k,v)=>{const el=$('#pg-mp [data-mp='+k+']');if(el)el.value=v||""};
@@ -4315,10 +4359,10 @@ function mpMaqChips(f){const box=$("#mpMaqs");if(!box)return;const c=clients.fin
   const h=!L.length?"":'<span class="lbl">Máquinas de '+esc(first(c.cliNome))+':</span>'+L.map(m=>'<button type="button" data-mpmaq="'+m.id+'" class="'+(f.mid===m.id?"on":"")+'">❄️ '+esc(maqNome(m))+(m.btus?" · "+esc(m.btus):"")+"</button>").join("")+'<button type="button" class="new" data-mpmaq="">+ Máquina nova</button>';
   if(box._h!==h){box._h=h;box.innerHTML=h}}
 $("#mpMaqs").addEventListener("click",e=>{const b=e.target.closest("[data-mpmaq]");if(!b)return;const set=(k,v)=>{const el=$('#pg-mp [data-mp='+k+']');if(!el)return;el.value=v==null?"":v;if(el.tagName==="SELECT"&&el.selectedIndex<0)el.selectedIndex=0};
-  if(!b.dataset.mpmaq){["mid","eqId","marca","modelo","inom"].forEach(k=>set(k,""));$('#pg-mp [data-mp=eqId]').focus();mpRender();mpSave();toast("Preencha a máquina nova: ela entra na ficha do cliente ao gerar o relatório");return}
+  if(!b.dataset.mpmaq){["mid","eqId","marca","modelo","serie","inom"].forEach(k=>set(k,""));$('#pg-mp [data-mp=eqId]').focus();mpRender();mpSave();toast("Preencha a máquina nova: ela entra na ficha do cliente ao gerar o relatório");return}
   const c=clients.find(x=>x.key===norm(mpGet().cliNome||""));const m=c&&(c.maqs||[]).find(x=>x.id===b.dataset.mpmaq);if(!m)return;
   set("mid",m.id);set("eqId",maqNome(m));if(m.tipo){const el=$('#pg-mp [data-mp=tipo]');const t=[...el.options].find(o=>norm(o.textContent)===norm(m.tipo));if(t)el.value=t.textContent}
-  ["marca","modelo","btus"].forEach(k=>{if(m[k])set(k,m[k])});if(m.gas&&[...$('#pg-mp [data-mp=gas]').options].some(o=>o.value===m.gas||o.textContent===m.gas))set("gas",m.gas);if(m.tec)set("tec",m.tec);if(m.inom)set("inom",m.inom);
+  ["marca","modelo","btus"].forEach(k=>{if(m[k])set(k,m[k])});set("serie",m.serie||"");if(m.gas&&[...$('#pg-mp [data-mp=gas]').options].some(o=>o.value===m.gas||o.textContent===m.gas))set("gas",m.gas);if(m.tec)set("tec",m.tec);if(m.inom)set("inom",m.inom);
   if(m.tensao){const n=String(m.tensao).replace(/\D/g,"");if(n)set("vnom",n)}mpRender();mpSave()});
 function renderPnMaq(){const L=[];clients.forEach(c=>(c.maqs||[]).forEach(m=>{const i=maqInfo(c,m);if(i.venc)L.push({c,m,i})}));L.sort((a,b)=>a.i.prox.localeCompare(b.i.prox));
   const emp=cfg.nome||"Boreal Clima";
@@ -4326,6 +4370,13 @@ function renderPnMaq(){const L=[];clients.forEach(c=>(c.maqs||[]).forEach(m=>{co
     const msg="Olá"+(first(c.cliNome)?", "+first(c.cliNome):"")+"! Tudo bem? Aqui é da "+emp+" ❄️\n\nPassando para lembrar que a manutenção do seu ar-condicionado ("+maqNome(m)+") venceu em "+br(i.prox)+". A limpeza em dia deixa o ar mais saudável, gasta menos energia e evita defeitos.\n\nQuer agendar? É só me dizer o melhor dia!";
     return'<div class="nrow"><div class="nic">❄️</div><div class="ni"><b>'+esc(c.cliNome)+" · "+esc(maqNome(m))+"</b><span>Venceu em "+br(i.prox)+" (há "+dias+" dia"+(dias===1?"":"s")+") · último serviço "+br(i.last.data)+'</span></div><div class="na">'+(n?'<a class="btn wa small" target="'+waTarget()+'" rel="noopener" href="'+waLink(n,msg)+'">💬 Lembrar</a>':"")+"</div></div>"}).join("")
     :'<p class="hint" style="margin:4px 0">Nenhuma máquina com manutenção vencida. 👍</p>'}
+async function mig44(){if(cfg.mig44)return;let n=0,m=0;
+  for(const x of await DB.all("saidas")){if(x.tipo==="servico"){x.tipo="empresa";x.atualizadoEm=Date.now();await DB.put("saidas",x);n++}}
+  for(const c of await DB.all("clients")){const L=Array.isArray(c.maqs)?c.maqs:[];if(L.length<2)continue;const keep={},out=[];let ch=false;
+    L.forEach(x=>{const k=x.serie?norm(x.serie):"";if(!k){out.push(x);return}const kp=keep[k];if(!kp){keep[k]=x;out.push(x);return}
+      Object.keys(x).forEach(f=>{if(f!=="id"&&f!=="alias"&&!kp[f]&&x[f])kp[f]=x[f]});kp.alias=(kp.alias||[]).concat([x.id],x.alias||[]);ch=true;m++});
+    if(ch){c.maqs=out;c.atualizadoEm=Date.now();await DB.put("clients",c)}}
+  cfg.mig44=Date.now();await saveCfgGrupos();if(n||m){saidas=await DB.all("saidas");clients=await DB.all("clients");try{renderClientes();if(tab==="fin")renderFin()}catch(_){}toast([n?n+" gasto"+(n>1?"s":"")+" por serviço virou despesa da empresa":"",m?m+" máquina"+(m>1?"s repetidas foram juntadas":" repetida foi juntada"):""].filter(Boolean).join(" · "))}}
 async function mig41(){if(cfg.mig41)return;const cs=await DB.all("clients"),ds=await DB.all("docs");let n=0;
   for(const c of cs){const L=Array.isArray(c.maqs)?c.maqs:[];let ch=false;const has=sg=>L.some(x=>x.sig0===sg||maqSig(x)===sg);
     ds.filter(d=>d.cli===c.key&&d.type==="orc"&&d.payload).sort((a,b)=>(a.data||"").localeCompare(b.data||"")).forEach(d=>(d.payload.eq||[]).forEach(e=>{if(!(e.marca||e.btus||e.modelo||e.amb)||e.mid)return;const sg=maqSig(e);if(has(sg))return;
@@ -4429,7 +4480,7 @@ function depBens(ym){return r2((cfg.bal&&cfg.bal.bens||[]).reduce((t,b)=>{const 
 function estAt(ym){const E=balCfg().est,ks=Object.keys(E).filter(m=>m<=ym&&E[m]!==""&&E[m]!=null).sort();return ks.length?Number(E[ks[ks.length-1]])||0:0}
 function divAt(d,ym){const n=Math.max(1,Number(d.n)||1),p=Number(d.parc)||0;let c=0,l=0,pagas=0;for(let k=0;k<n;k++){const due=ymShift(d.ini||ymNow(),k);if(due<=ym)pagas++;else if(ymN(due)-ymN(ym)<=12)c+=p;else l+=p}return{c:r2(c),l:r2(l),pagas,n,rest:n-pagas}}
 function aRecAt(ym){return r2(docs.filter(d=>d.type==="os"&&d.payload&&String((d.payload.f||{}).data||d.data||"").slice(0,7)<=ym&&!(osPago(d)&&osYM(d)<=ym)).reduce((t,d)=>t+(d.total||0),0))}
-function balAt(ym){const B=balCfg(),K=caixaAte(ym),rec=aRecAt(ym),est=estAt(ym);
+function balAt(ym){const B=balCfg(),K=caixaAte(ym),rec=aRecAt(ym),est=estqAtivo()?r2(Object.values(estqCalc(ym+"-"+pad(ymLast(ym)))).reduce((t,m)=>t+m.val,0)):estAt(ym);
   const bens=B.bens.map(b=>{const x=bemAt(b,ym);return x?Object.assign({b},x):null}).filter(Boolean);
   const divs=B.divs.map(d=>Object.assign({d},divAt(d,ym))).filter(x=>x.c||x.l);
   const S=(a,f)=>r2(a.reduce((t,x)=>t+f(x),0));const anc=S(bens,x=>x.atual),ac=r2(K.din+K.conta+rec+est),at=r2(ac+anc),pc=S(divs,x=>x.c),pnc=S(divs,x=>x.l),pas=r2(pc+pnc),pl=r2(at-pas),cap=Number(B.capital)||0;
@@ -4462,6 +4513,7 @@ function renderBal(){const r=balAt(balYM),P=balAt(ymShift(balYM,-1)),cur=ymNow()
     '<div><span>Patrimônio líquido</span><b'+(r.pl<0?' style="color:#B42318"':"")+">"+mRb(r.pl)+"</b><small>"+(dPL===0?"Igual ao mês anterior.":(dPL>0?"▲ Cresceu ":"▼ Caiu ")+mRb(Math.abs(dPL))+" desde "+ymLabel(ymShift(balYM,-1)).toLowerCase()+".")+"</small></div>";
   const fo=(id,v)=>{const e=$(id);if(document.activeElement!==e)e.value=v?fmt(v):""};fo("#balCap",Number(B.capital)||0);fo("#balEst",Number(B.est[balYM])||0);
   if(B.est[balYM]==null||B.est[balYM]===""){const ev=estAt(balYM);$("#balEst").placeholder=ev?fmt(ev):"0,00";$("#balEstH").textContent=ev?"Vem do mês anterior: R$ "+fmt(ev)+". Digite para mudar.":"Valor aproximado das peças e materiais guardados."}else{$("#balEst").placeholder="0,00";$("#balEstH").textContent="Definido em "+ymLabel(balYM).toLowerCase()+"."}
+  if(estqAtivo()){$("#balEst").disabled=true;$("#balEst").value=fmt(r.est);$("#balEstH").textContent="Calculado pelo 📦 Estoque do Financeiro (quantidade × custo médio).";}else $("#balEst").disabled=false;
   $("#balBens").innerHTML=B.bens.length?B.bens.slice().sort((a,b)=>(a.data||"").localeCompare(b.data||"")).map(b=>{const x=bemAt(b,balYM)||bemAt(b,"9999-12")||{atual:Number(b.valor)||0,mes:0};
     return'<div class="nrow"><div class="nic">'+({"Veículo":"🚗","Ferramentas":"🔧","Máquinas e equipamentos":"⚙️","Computador / celular":"📱","Móveis":"🪑"}[b.cat]||"📦")+'</div><div class="ni"><b>'+esc(b.nome||"Bem")+"</b><span>"+esc(b.cat||"")+" · comprado em "+br(b.data)+" · "+(b.vida||5)+" anos · desgaste de R$ "+fmt(bemAt(b,"9999-12")?bemAt(b,"9999-12").mes:0)+'/mês</span></div><div class="nv">R$ '+fmt(Number(b.valor)||0)+'</div><div class="na"><button class="btn line small" type="button" data-bem="'+b.id+'">Editar</button></div></div>'}).join(""):'<p class="hint" style="margin:6px 0">Nenhum bem cadastrado.</p>';
   $("#balDivs").innerHTML=B.divs.length?B.divs.map(d=>{const x=divAt(d,balYM);return'<div class="nrow"><div class="nic">💳</div><div class="ni"><b>'+esc(d.nome||"Dívida")+"</b><span>"+(d.n||1)+"x de R$ "+fmt(Number(d.parc)||0)+" · 1ª em "+ymLabel(d.ini||"").toLowerCase()+" · "+(x.rest?"faltam "+x.rest:"✓ quitada")+'</span></div><div class="nv">R$ '+fmt(r2(x.c+x.l))+'</div><div class="na"><button class="btn line small" type="button" data-div="'+d.id+'">Editar</button></div></div>'}).join(""):'<p class="hint" style="margin:6px 0">Nenhuma dívida cadastrada.</p>';
@@ -4552,46 +4604,96 @@ async function mig37(){if(cfg.mig37)return;const ds=await DB.all("docs"),ns=awai
   if(ls.length){notas=await DB.all("notas");try{renderOsExtra();if(tab==="fin")renderFin()}catch(_){}toast(ls.length+(ls.length>1?" notas foram":" nota foi")+" para a OS 0001")}}
 const byData=(a,b)=>(a.data||"").localeCompare(b.data||"")||((a.criadoEm||0)-(b.criadoEm||0));
 function oxDoc(){const id=ctl.os&&ctl.os.st.docId;return id?docs.find(d=>d.id===id&&d.type==="os"):null}
-function despRow(x){return'<div class="nrow"><div class="nic">⛽</div><div class="ni"><b>'+esc(x.desc||x.cat)+"</b><span>"+br(x.data)+" · "+esc(x.cat)+" · "+(x.pago==="din"?"dinheiro":"conta")+'</span></div><div class="nv">R$ '+fmt(x.valor)+'</div><div class="na">'+
-  (x.file?'<button class="btn ghost small" type="button" data-oxsver="'+x.id+'" aria-label="Ver foto">📷</button>':"")+(linkOk(x.link)?'<a class="btn ghost small" target="_blank" rel="noopener" href="'+esc(x.link)+'">🔗</a>':"")+'<button class="btn line small" type="button" data-oxsedit="'+x.id+'">Editar</button></div></div>'}
-function matRow(n){return'<div class="nrow"><div class="nic">'+(n.semNota?"📦":n.mime==="application/pdf"?"📄":"🧾")+'</div><div class="ni"><b>'+esc(n.fornecedor||(n.semNota?"Item sem nota":"Nota fiscal"))+"</b><span>"+br(n.data)+(n.semNota?" · item sem nota":"")+(n.obs?" · "+esc(n.obs):"")+'</span></div><div class="nv">R$ '+fmt(n.valor)+'</div><div class="na">'+
+function matRow(n){return'<div class="nrow"><div class="nic">'+(n.semNota?"📦":n.mime==="application/pdf"?"📄":"🧾")+'</div><div class="ni"><b>'+esc(n.fornecedor||(n.semNota?"Item sem nota":"Nota fiscal"))+"</b><span>"+br(n.data)+(n.semNota?" · item sem nota":" · compra desta OS")+(n.obs?" · "+esc(n.obs):"")+'</span></div><div class="nv">R$ '+fmt(n.valor)+'</div><div class="na">'+
   (n.file?'<button class="btn ghost small" type="button" data-oxnver="'+n.id+'">Ver</button>':"")+(linkOk(n.link)?'<a class="btn ghost small" target="_blank" rel="noopener" href="'+esc(n.link)+'">🔗</a>':"")+'<button class="btn line small" type="button" data-oxnedit="'+n.id+'">Editar</button><button class="btn danger small" type="button" data-oxndel="'+n.id+'" aria-label="Excluir">✕</button></div></div>'}
-function renderOsExtra(){const box=$("#osExtra");if(!box||isFunc())return;const d=oxDoc();
-  const ds=d?saidas.filter(x=>x.tipo==="servico"&&x.osId===d.id).map(lancN).sort(byData):[],ns=d?notas.filter(n=>n.osId===d.id).sort(byData):[];
-  const td=r2(ds.reduce((t,x)=>t+x.valor,0)),tn=r2(ns.reduce((t,n)=>t+(Number(n.valor)||0),0));
-  $("#oxHead").textContent=d?"OS Nº "+pad(d.num,4)+" · "+(d.cliNome||""):"";
-  $("#oxDespSum").textContent=d?(ds.length?ds.length+" · ":"")+"R$ "+fmt(td):"";$("#oxMatSum").textContent=d?(ns.length?ns.length+" · ":"")+"R$ "+fmt(tn):"";
-  const need='<p class="hint">Gere a OS primeiro (botão <b>Gerar PDF da OS</b>) para lançar aqui.</p>';
-  $("#oxDespList").innerHTML=!d?need:ds.length?ds.map(despRow).join("")+'<div class="oxtot"><span>Total de despesas</span><span>R$ '+fmt(td)+"</span></div>":'<p class="hint">Nenhuma despesa nesta OS. Gasolina, almoço, estacionamento…</p>';
-  $("#oxMatList").innerHTML=!d?need:ns.length?ns.map(matRow).join("")+'<div class="oxtot"><span>Total de materiais</span><span>R$ '+fmt(tn)+"</span></div>":'<p class="hint">Nenhuma nota nesta OS. O custo de material na DRE vem só daqui.</p>';
-  ["oxDespAdd","oxNotaAdd","oxSemNota"].forEach(k=>$("#"+k).disabled=!d)}
-$("#oxDespAdd").onclick=()=>{const d=oxDoc();if(d)openSai(null,"servico",{osId:d.id})};
+function renderOsExtra(){const box=$("#osExtra");if(!box||isFunc()||!ctl.os)return;const d=oxDoc(),C=ctl.os;const cons=C.consGet(),mats=C.matsNow().filter(m=>m.tipo!=="serv"&&m.nome&&Number(m.qtd)>0);
+  const E=estqCalc(today()),cu=(n,c)=>{const e=E[norm(n)];return e&&e.avg>0?r2(e.avg):(Number(c)||matCusto(findMat(n))||0)};
+  const own={};if(d&&d.payload&&d.payload.estq)(d.payload.consumo||[]).forEach(x=>{const k=norm(x.nome);own[k]=(own[k]||0)+Number(x.qtd)});
+  const need={};cons.concat(mats).forEach(x=>{const k=norm(x.nome);need[k]=(need[k]||0)+(Number(x.qtd)||0)});
+  const warn=n=>{const k=norm(n),e=E[k],disp=r2((e?e.qtd:0)+(own[k]||0));return estqAtivo()&&need[k]>disp?' <span class="estq-low">· no estoque: '+fmtQ(disp)+"</span>":""};
+  const ns=d?notas.filter(n=>n.osId===d.id).sort(byData):[];
+  let tot=0;const rowsG=cons.map((x,i)=>{const c=cu(x.nome,x.custo),v=r2(c*(Number(x.qtd)||0));tot+=v;return'<div class="nrow"><div class="nic">📦</div><div class="ni"><b>'+esc(x.nome)+'</b><span><span class="oxsrc">'+esc(x.src==="manual"?"adicionado":x.src)+"</span>R$ "+fmt(c)+" cada"+warn(x.nome)+'</span></div><div class="nv"><input type="text" inputmode="decimal" class="cqty" data-ci="'+i+'" value="'+fmtQ(x.qtd)+'" aria-label="Quantidade"></div><div class="na"><button class="btn danger small" type="button" data-cdel="'+i+'" aria-label="Remover">✕</button></div></div>'}).join("");
+  const rowsC=mats.map(m=>{const c=cu(m.nome,m.custo),v=r2(c*m.qtd);tot+=v;return'<div class="nrow"><div class="nic">💲</div><div class="ni"><b>'+esc(m.nome)+'</b><span><span class="oxsrc cob">cobrado na OS</span>'+fmtQ(m.qtd)+" × R$ "+fmt(c)+warn(m.nome)+'</span></div><div class="nv">R$ '+fmt(v)+"</div></div>"}).join("");
+  const tn=r2(ns.reduce((t,n)=>t+(Number(n.valor)||0),0));
+  $("#oxHead").textContent=d?"OS Nº "+pad(d.num,4)+" · "+(d.cliNome||""):"OS ainda não gerada";
+  $("#oxMatSum").textContent=(cons.length+mats.length)?(cons.length+mats.length)+" ite"+(cons.length+mats.length>1?"ns":"m")+" · custo R$ "+fmt(r2(tot+tn)):"nenhum";
+  $("#oxMatList").innerHTML=(rowsG||rowsC?rowsG+rowsC+'<div class="oxtot"><span>Custo dos materiais</span><span>R$ '+fmt(r2(tot))+"</span></div>":'<p class="hint" style="margin:4px 0">Marque o serviço (os materiais do grupo dele entram aqui) ou adicione abaixo. O que você cobrar em Materiais/peças também aparece aqui.</p>')+
+    (d?"":'<p class="hint" style="margin:6px 0 0">O estoque é baixado quando você gerar a OS.</p>');
+  $("#oxNotas").innerHTML=ns.length?'<b style="display:block;margin-top:8px;color:var(--navy);font-size:14px">🧾 Compras só desta OS</b>'+ns.map(matRow).join("")+'<div class="oxtot"><span>Total das compras</span><span>R$ '+fmt(tn)+"</span></div>":"";
+  $("#oxNotaAdd").disabled=!d;
+  const names=new Set(Object.values(E).map(m=>m.nome));(cfg.materiais||[]).forEach(m=>names.add(m.nome));$("#estqNames").innerHTML=[...names].slice(0,600).map(n=>'<option value="'+esc(n)+'">').join("")}
+function fmtQ(q){q=Number(q)||0;return Number.isInteger(q)?String(q):String(r2(q)).replace(".",",")}
+$("#oxMatList").addEventListener("change",e=>{const i=e.target.closest("[data-ci]");if(!i)return;const a=ctl.os.consGet(),k=+i.dataset.ci;if(!a[k])return;const v=Number(String(i.value).replace(",","."));if(!(v>0)){a.splice(k,1)}else a[k].qtd=v;ctl.os.consSet(a)});
+$("#oxMatList").addEventListener("click",e=>{const b=e.target.closest("[data-cdel]");if(!b)return;const a=ctl.os.consGet();a.splice(+b.dataset.cdel,1);ctl.os.consSet(a)});
+$("#oxAddBtn").onclick=()=>{const n=$("#oxAddNome").value.trim(),q=Number(String($("#oxAddQtd").value).replace(",","."))||0;if(!n){toast("Escolha o material");$("#oxAddNome").focus();return}if(!(q>0)){toast("Coloque a quantidade");return}
+  const a=ctl.os.consGet(),e=a.find(x=>x.src==="manual"&&norm(x.nome)===norm(n));if(e)e.qtd=r2(e.qtd+q);else{const st=estqCalc(today())[norm(n)];a.push({nome:(st&&st.nome)||(findMat(n)||{}).nome||n,qtd:q,custo:st&&st.avg?r2(st.avg):matCusto(findMat(n)),src:"manual"})}
+  ctl.os.consSet(a);$("#oxAddNome").value="";$("#oxAddQtd").value="1"};
 $("#oxNotaAdd").onclick=()=>{const d=oxDoc();if(d)openNota(null,{osId:d.id})};
-$("#oxSemNota").onclick=()=>{const d=oxDoc();if(d)openNota(null,{osId:d.id,semNota:true})};
 $("#osExtra").addEventListener("click",async e=>{const g=a=>e.target.closest("["+a+"]");let b;
-  if(b=g("data-oxsver")){const x=saidas.find(y=>y.id===b.dataset.oxsver);if(x){b.disabled=true;try{await verNota(Object.assign(x,{fornecedor:x.desc||x.cat,obs:x.cat}),"saidas")}finally{b.disabled=false}}return}
-  if(b=g("data-oxsedit")){const x=saidas.find(y=>y.id===b.dataset.oxsedit);if(x)openSai(x);return}
   if(b=g("data-oxnver")){const n=notas.find(y=>y.id===b.dataset.oxnver);if(n){b.disabled=true;try{await verNota(n)}finally{b.disabled=false}}return}
   if(b=g("data-oxnedit")){const n=notas.find(y=>y.id===b.dataset.oxnedit);if(n)openNota(n);return}
   if(b=g("data-oxndel")){const n=notas.find(y=>y.id===b.dataset.oxndel);if(n&&await ask(n.semNota?"Excluir este item?":"Excluir esta nota?",(n.fornecedor||"Nota fiscal")+" · R$ "+fmt(n.valor)+" · "+br(n.data),"Excluir")){await DB.del("notas",n.id);notas=await DB.all("notas");renderOsExtra();toast("Excluído")}}});
+/* ---------- estoque ---------- */
+function estqCfg(){if(!cfg.estq||typeof cfg.estq!=="object")cfg.estq={};const e=cfg.estq;if(!Array.isArray(e.aj))e.aj=[];if(!e.min||typeof e.min!=="object")e.min={};return e}
+function consCost(d){return d&&d.payload&&d.payload.estq?r2((d.payload.consumo||[]).reduce((s,x)=>s+(Number(x.qtd)||0)*(Number(x.custo)||0),0)):0}
+function estqEvents(){const ev=[];notas.forEach(n=>{if(Array.isArray(n.itens))n.itens.forEach(it=>{if(it.nome&&Number(it.qtd)>0)ev.push({d:n.data||"",o:0,t:"in",nome:it.nome,q:Number(it.qtd),c:Number(it.custo)||0})})});
+  ((cfg.estq&&cfg.estq.aj)||[]).forEach(a=>ev.push({d:a.data||"",o:1,t:"aj",nome:a.nome,q:Number(a.delta)||0,c:Number(a.custo)||0}));
+  docs.forEach(d=>{if(d.type==="os"&&d.payload&&d.payload.estq&&Array.isArray(d.payload.consumo)){const dt=((d.payload.f||{}).data)||d.data||"";d.payload.consumo.forEach(x=>{if(x.nome&&Number(x.qtd)>0)ev.push({d:dt,o:2,t:"out",nome:x.nome,q:Number(x.qtd)})})}});
+  return ev.sort((a,b)=>a.d.localeCompare(b.d)||a.o-b.o)}
+function estqCalc(until){const M={};estqEvents().forEach(e=>{if(until&&e.d>until)return;const k=norm(e.nome);if(!k)return;const m=M[k]||(M[k]={nome:e.nome,qtd:0,avg:0,usado:0});
+    if(e.t==="out"){m.qtd=r2(m.qtd-e.q);m.usado=r2(m.usado+e.q);return}
+    if(e.q>0&&(e.t==="in"||e.c>0)){const c=e.c||m.avg;m.avg=m.qtd<=0?c:(m.qtd*m.avg+e.q*c)/(m.qtd+e.q);m.qtd=r2(m.qtd+e.q)}else m.qtd=r2(m.qtd+e.q)});
+  Object.values(M).forEach(m=>{if(!m.avg){const c=matCusto(findMat(m.nome));if(c)m.avg=c}m.val=r2(Math.max(0,m.qtd)*m.avg)});return M}
+function estqAtivo(){return!!((cfg.estq&&cfg.estq.aj&&cfg.estq.aj.length)||notas.some(n=>Array.isArray(n.itens)&&n.itens.length))}
+function osConsumo(cons,mats){const E=estqCalc(today()),cu=(n,c)=>{const e=E[norm(n)];return e&&e.avg>0?r2(e.avg):(Number(c)||matCusto(findMat(n))||0)};
+  return(cons||[]).filter(x=>x&&x.nome&&Number(x.qtd)>0).map(x=>({nome:x.nome,qtd:Number(x.qtd),custo:cu(x.nome,x.custo),src:x.src||"manual"}))
+    .concat((mats||[]).filter(m=>m.tipo!=="serv"&&m.nome&&Number(m.qtd)>0).map(m=>({nome:m.nome,qtd:Number(m.qtd),custo:cu(m.nome,m.custo),src:"cobrado"})))}
+function renderEstq(){const box=$("#estList");if(!box)return;const E=estqCalc(today()),min=estqCfg().min,qs=norm($("#estSearch").value||"");
+  const L=Object.entries(E).map(([k,m])=>Object.assign({k,min:Number(min[k])||0},m)).filter(m=>!qs||norm(m.nome).includes(qs)).sort((a,b)=>(a.qtd<a.min?0:1)-(b.qtd<b.min?0:1)||a.nome.localeCompare(b.nome));
+  const all=Object.entries(E).map(([k,m])=>Object.assign({k,min:Number(min[k])||0},m)),low=all.filter(m=>m.min&&m.qtd<m.min).length,val=r2(all.reduce((t,m)=>t+m.val,0));
+  $("#estSum").innerHTML=all.length?all.length+" itens · R$ "+fmt(val)+(low?' · <span class="estq-low">⚠️ '+low+" abaixo do mínimo</span>":""):"nenhum item ainda";if(low)$("#estBox").open=true;
+  box.innerHTML=L.length?L.map(m=>'<div class="nrow"><div class="nic">'+(m.min&&m.qtd<m.min?"⚠️":"📦")+'</div><div class="ni"><b>'+esc(m.nome)+"</b><span"+(m.qtd<0||(m.min&&m.qtd<m.min)?' class="estq-low"':"")+">"+fmtQ(m.qtd)+" em estoque"+(m.min?" · mínimo "+fmtQ(m.min):"")+"</span><span>custo médio R$ "+fmt(m.avg)+(m.usado?" · usados "+fmtQ(m.usado):"")+'</span></div><div class="nv">R$ '+fmt(m.val)+'</div><div class="na"><button class="btn line small" type="button" data-estaj="'+esc(m.nome)+'">Ajustar</button></div></div>').join(""):'<p class="hint" style="margin:4px 0">'+(qs?"Nada encontrado.":"Nenhum item ainda. Lance uma entrada de compra ou ajuste a quantidade dos itens que você já tem.")+"</p>"}
+$("#estSearch").addEventListener("input",renderEstq);
+$("#estList").addEventListener("click",e=>{const b=e.target.closest("[data-estaj]");if(b)openAj(b.dataset.estaj)});
+$("#estAjNew").onclick=()=>openAj("");
+function openAj(nome){const E=estqCalc(today()),m=nome?E[norm(nome)]:null;$("#ajT").textContent=nome?"Ajustar: "+nome:"Item / ajuste de estoque";$("#ajNome").value=nome||"";$("#ajNome").readOnly=!!nome;
+  $("#ajQtd").value=m?fmtQ(m.qtd):"";$("#ajQtdH").textContent=m?"Hoje o app conta "+fmtQ(m.qtd)+". Digite o que você contou.":"Quanto você tem guardado.";$("#ajCusto").value=m&&m.avg?fmt(m.avg):"";$("#ajMin").value=(estqCfg().min[norm(nome)]||"")?fmtQ(estqCfg().min[norm(nome)]):"";
+  if(!$("#estqNames").options.length){const names=new Set(Object.values(E).map(x=>x.nome));(cfg.materiais||[]).forEach(x=>names.add(x.nome));$("#estqNames").innerHTML=[...names].map(n=>'<option value="'+esc(n)+'">').join("")}openM("#mAj")}
+$("#ajNome").addEventListener("change",()=>{const m=findMat($("#ajNome").value);if(m&&!$("#ajCusto").value&&matCusto(m))$("#ajCusto").value=fmt(matCusto(m))});
+$("#ajSave").onclick=async()=>{const nome=$("#ajNome").value.trim();if(!nome){toast("Escolha o material");return}const k=norm(nome),E=estqCalc(today()),cur=E[k]?E[k].qtd:0;
+  const qs=$("#ajQtd").value.trim(),nq=qs===""?cur:Number(qs.replace(",",".")),cst=parseMoney($("#ajCusto").value),mn=$("#ajMin").value.trim(),C=estqCfg();
+  if(isNaN(nq)){toast("Quantidade inválida");return}const delta=r2(nq-cur);const nm=(E[k]&&E[k].nome)||(findMat(nome)||{}).nome||nome;
+  if(delta||(!E[k]&&cst))C.aj.push({id:uid(),data:today(),nome:nm,delta,custo:cst||0});if(mn==="")delete C.min[k];else C.min[k]=Number(mn.replace(",","."))||0;
+  cfg.atualizadoEm=Date.now();LS.set("boreal_cfg",cfg);await DB.mark("cfg","main");closeM($("#mAj"));renderEstq();try{renderOsExtra()}catch(_){}toast("Estoque ajustado")};
+let entEd=null,entFile=null;
+function entRow(it){it=it||{};return'<div class="entrow"><input type="text" data-en="nome" list="estqNames" value="'+esc(it.nome||"")+'" placeholder="Material"><input type="text" data-en="qtd" inputmode="decimal" value="'+(it.qtd?fmtQ(it.qtd):"1")+'"><input type="text" data-en="custo" inputmode="decimal" value="'+(it.custo?fmt(it.custo):"")+'" placeholder="0,00"><button class="rm" type="button" style="border:0;background:none;color:#B42318;font-size:18px">✕</button></div>'}
+function entRead(){return $$("#entRows .entrow").map(r=>({nome:r.querySelector("[data-en=nome]").value.trim(),qtd:Number(String(r.querySelector("[data-en=qtd]").value).replace(",","."))||0,custo:parseMoney(r.querySelector("[data-en=custo]").value)})).filter(x=>x.nome&&x.qtd>0)}
+function entTot(){$("#entTot").textContent="Total: R$ "+fmt(r2(entRead().reduce((t,x)=>t+x.qtd*x.custo,0)))}
+function openEnt(n){entEd=n||null;entFile=n?n.file||null:null;$("#entT").textContent=n?"📥 Editar entrada":"📥 Entrada de compra";$("#entData").value=n?n.data:today();$("#entForn").value=n?n.fornecedor||"":"";$("#entLink").value=n?n.link||"":"";
+  $("#entRows").innerHTML=(n&&n.itens&&n.itens.length?n.itens:[{}]).map(entRow).join("");entTot();$("#entPrev").innerHTML=entFile?'<span class="sigok">✓ Nota anexada</span>':"";
+  if(!$("#estqNames").options.length){const names=new Set();(cfg.materiais||[]).forEach(x=>names.add(x.nome));$("#estqNames").innerHTML=[...names].map(x=>'<option value="'+esc(x)+'">').join("")}openM("#mEnt")}
+$("#entAdd").onclick=()=>openEnt(null);$("#entRowAdd").onclick=()=>{$("#entRows").insertAdjacentHTML("beforeend",entRow());entTot()};
+$("#entRows").addEventListener("input",entTot);$("#entRows").addEventListener("click",e=>{const b=e.target.closest(".rm");if(b){b.closest(".entrow").remove();if(!$("#entRows .entrow"))$("#entRows").innerHTML=entRow();entTot()}});
+$("#entRows").addEventListener("change",e=>{const i=e.target.closest("[data-en=nome]");if(!i)return;const r=i.closest(".entrow"),c=r.querySelector("[data-en=custo]");if(!c.value){const m=findMat(i.value);if(m&&matCusto(m))c.value=fmt(matCusto(m));entTot()}});
+async function entPick(inp){const f=inp.files&&inp.files[0];inp.value="";if(!f)return;try{entFile=f.type==="application/pdf"?await readAsData(f):await imgToData(f,1800,0.8);$("#entPrev").innerHTML='<span class="sigok">✓ Nota anexada</span>'}catch(_){toast("Não consegui abrir o arquivo")}}
+$("#entCam").onchange=e=>entPick(e.target);$("#entGal").onchange=e=>entPick(e.target);
+$("#entSave").onclick=async()=>{const its=entRead(),data=$("#entData").value;if(!data){toast("Coloque a data");return}if(!its.length){toast("Coloque pelo menos um item com quantidade");return}
+  if(its.some(x=>!x.custo)&&!(await ask("Item sem custo","Algum item está sem o custo unitário. Ele vai entrar no estoque com custo R$ 0,00. Salvar mesmo assim?","Salvar","Voltar")))return;
+  const tot=r2(its.reduce((t,x)=>t+x.qtd*x.custo,0)),mime=entFile&&entFile.startsWith("data:")?(entFile.match(/^data:(.*?);/)||[])[1]:(entEd&&entEd.mime)||"";
+  const n=Object.assign({},entEd||{id:uid(),criadoEm:Date.now()},{data,valor:tot,fornecedor:$("#entForn").value.trim()||"Entrada de estoque",obs:"Entrada de estoque",link:linkFix($("#entLink").value),file:entFile||"",mime,itens:its,osId:"",semNota:false,atualizadoEm:Date.now()});
+  await DB.put("notas",n);notas=await DB.all("notas");closeM($("#mEnt"));renderFin();toast("Entrada salva: "+its.length+" ite"+(its.length>1?"ns":"m")+" no estoque")};
 async function openOsAt(id,k){const d=docs.find(x=>x.id===id);if(!d)return;const C2=ctl.os;
   if(C2.st.docId!==d.id){await ensurePhotos(d);if(C2.hasUnsaved()&&!(await ask("Substituir o que está na tela?","Há uma OS em andamento que ainda não foi gerada. Ela será descartada.","Substituir")))return;
     C2.applyData(Object.assign({},d.payload,{docId:d.id,num:d.num}));C2.st.dirty=false;C2.flush()}
-  showTab("os");renderOsExtra();const det=$(k==="mat"?"#oxMat":"#oxDesp");det.open=true;setTimeout(()=>det.scrollIntoView({behavior:"smooth",block:"start"}),150)}
-function renderPorOS(){const ym=finYM,mes=MESES[+ym.slice(5)-1].toLowerCase();
-  const grp=(arr,val)=>{const m=new Map();arr.forEach(x=>{const k=x.osId||"";const o=m.get(k)||{items:[],t:0};o.items.push(x);o.t=r2(o.t+val(x));m.set(k,o)});return[...m.entries()].sort((a,b)=>(a[0]?0:1)-(b[0]?0:1)||((docs.find(d=>d.id===a[0])||{}).num||0)-((docs.find(d=>d.id===b[0])||{}).num||0))};
-  const lbl=id=>{const d=docs.find(x=>x.id===id);return d?"OS Nº "+pad(d.num,4)+" · "+esc(d.cliNome||""):"OS excluída"};
-  const D=grp(lancMes(ym).filter(x=>x.tipo==="servico"),x=>x.valor),td=r2(D.reduce((t,e)=>t+e[1].t,0));
-  $("#dpoSum").textContent=D.length?"R$ "+fmt(td):"nenhuma";
-  $("#dpoList").innerHTML=(D.length?D.map(([id,o])=>id&&docs.some(d=>d.id===id)?'<div class="nrow porow" data-poos="'+id+'" data-pok="desp"><div class="nic">⛽</div><div class="ni"><b>'+lbl(id)+"</b><span>"+o.items.length+" despesa"+(o.items.length>1?"s":"")+'</span></div><div class="nv">R$ '+fmt(o.t)+'</div><div class="na"><button class="btn line small" type="button">Abrir OS</button></div></div>'
-      :'<div class="nrow"><div class="nic">⚠️</div><div class="ni"><b>'+(id?"OS excluída":"Sem OS ligada")+"</b><span>Toque em Editar e escolha a OS de cada gasto</span></div><div class=\"nv\">R$ "+fmt(o.t)+"</div></div>"+o.items.map(x=>'<div class="nrow" style="padding-left:28px"><div class="ni"><b>'+esc(x.desc||x.cat)+"</b><span>"+br(x.data)+" · "+esc(x.cat)+'</span></div><div class="nv">R$ '+fmt(x.valor)+'</div><div class="na"><button class="btn line small" type="button" data-posedit="'+x.id+'">Editar</button></div></div>').join("")).join("")
-    :'<p class="hint" style="margin:6px 0">Nenhuma despesa de OS em '+mes+".</p>")+'<div class="oxtot"><span>Total de '+mes+"</span><span>R$ "+fmt(td)+"</span></div>";
-  const M=grp(notas.filter(n=>n.osId&&String(n.data||"").slice(0,7)===ym),n=>Number(n.valor)||0),tm=r2(M.reduce((t,e)=>t+e[1].t,0));
-  $("#mpoSum").textContent=M.length?"R$ "+fmt(tm):"nenhum";
-  $("#mpoList").innerHTML=(M.length?M.map(([id,o])=>{const ok=docs.some(d=>d.id===id);return'<div class="nrow'+(ok?' porow" data-poos="'+id+'" data-pok="mat"':'"')+'><div class="nic">🧾</div><div class="ni"><b>'+lbl(id)+"</b><span>"+o.items.length+" "+(o.items.length>1?"lançamentos":"lançamento")+'</span></div><div class="nv">R$ '+fmt(o.t)+'</div><div class="na">'+(ok?'<button class="btn line small" type="button">Abrir OS</button>':"")+"</div></div>"}).join("")
-    :'<p class="hint" style="margin:6px 0">Nenhum material de OS em '+mes+".</p>")+'<div class="oxtot"><span>Total de '+mes+"</span><span>R$ "+fmt(tm)+"</span></div>"}
-["#dpoList","#mpoList"].forEach(k=>$(k).addEventListener("click",e=>{const ed=e.target.closest("[data-posedit]");if(ed){const x=saidas.find(y=>y.id===ed.dataset.posedit);if(x)openSai(x);return}
-  const r=e.target.closest("[data-poos]");if(r)openOsAt(r.dataset.poos,r.dataset.pok)}));
+  showTab("os");renderOsExtra();const det=$("#oxMat");det.open=true;setTimeout(()=>det.scrollIntoView({behavior:"smooth",block:"start"}),150)}
+function renderPorOS(){const ym=finYM,mes=MESES[+ym.slice(5)-1].toLowerCase();const G=new Map();
+  docs.filter(d=>d.type==="os"&&d.payload&&d.payload.estq&&String(((d.payload.f||{}).data)||d.data||"").slice(0,7)===ym).forEach(d=>{const v=consCost(d);if(v>0){const o=G.get(d.id)||{t:0,n:0};o.t=r2(o.t+v);o.n+=(d.payload.consumo||[]).length;G.set(d.id,o)}});
+  notas.filter(n=>n.osId&&String(n.data||"").slice(0,7)===ym).forEach(n=>{const o=G.get(n.osId)||{t:0,n:0};o.t=r2(o.t+(Number(n.valor)||0));o.n++;G.set(n.osId,o)});
+  const L=[...G.entries()].sort((a,b)=>((docs.find(d=>d.id===a[0])||{}).num||0)-((docs.find(d=>d.id===b[0])||{}).num||0)),tm=r2(L.reduce((t,e)=>t+e[1].t,0));
+  $("#mpoSum").textContent=L.length?"R$ "+fmt(tm):"nenhum";
+  $("#mpoList").innerHTML=(L.length?L.map(([id,o])=>{const d=docs.find(x=>x.id===id);return'<div class="nrow'+(d?' porow" data-poos="'+id+'"':'"')+'><div class="nic">📦</div><div class="ni"><b>'+(d?"OS Nº "+pad(d.num,4)+" · "+esc(d.cliNome||""):"OS excluída")+"</b><span>"+o.n+" ite"+(o.n>1?"ns":"m")+'</span></div><div class="nv">R$ '+fmt(o.t)+'</div><div class="na">'+(d?'<button class="btn line small" type="button">Abrir OS</button>':"")+"</div></div>"}).join("")
+    :'<p class="hint" style="margin:6px 0">Nenhum material gasto em OS de '+mes+".</p>")+'<div class="oxtot"><span>Total de '+mes+"</span><span>R$ "+fmt(tm)+"</span></div>";try{renderEstq()}catch(e){console.warn(e)}}
+$("#mpoList").addEventListener("click",e=>{const r=e.target.closest("[data-poos]");if(r)openOsAt(r.dataset.poos,"mat")});
 /* ---------- pagamento único ou combinado ---------- */
 const MIX_FORMAS=["Pix","Dinheiro","Cartão de débito","Cartão de crédito","Transferência","Boleto"];
 function mixParse(s){if(Array.isArray(s))return s;try{const a=JSON.parse(s||"[]");return Array.isArray(a)?a:[]}catch(_){return[]}}
@@ -5062,7 +5164,7 @@ $("#teamList").addEventListener("click",async e=>{const b=e.target.closest("[dat
 /* ============================================================
    NUVEM (Supabase): login + sincronização
    ============================================================ */
-const APP_VERSION="Versão 43 · 30/11/2026 · Preventiva preenche o cliente cadastrado";
+const APP_VERSION="Versão 44 · 30/11/2026 · Estoque e materiais gastos por OS";
 const SB_URL="https://xipiemiyvrwfxosbfpvl.supabase.co",SB_KEY="sb_publishable_RtUvyM---ErVKDlMnonTVg_AEy9yL5I";
 let sb=null,appStarted=false;
 function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+s.length.toString(36)}
@@ -5080,7 +5182,7 @@ const Sync=(()=>{
     if(!sb||!user)return;
     if(!navigator.onLine){const n=await pendingCount();setState("offline",n?"Sem internet · "+n+" para enviar":"Sem internet · salvo no aparelho");return}
     if(busy){again=true;return}busy=true;setState("busy","Sincronizando…");
-    try{await push();await pull();if(!isFunc()){try{await mig37()}catch(e){console.warn(e)}try{await mig40()}catch(e){console.warn(e)}try{await mig41()}catch(e){console.warn(e)}}if(!isFunc()&&!cfg.catalogoV2){const a=seedCatalog();if(a)toast("Lista completa de materiais adicionada: "+a+" itens na aba Financeiro")}if(!isFunc()){if(!cfg.custoV1)migrateCusto();await autoClose();await syncContratos()}const n=await pendingCount();setState(n?"busy":"ok",n?n+" para enviar":"Salvo na nuvem");if(n)again=true}
+    try{await push();await pull();if(!isFunc()){try{await mig37()}catch(e){console.warn(e)}try{await mig40()}catch(e){console.warn(e)}try{await mig41()}catch(e){console.warn(e)}try{await mig44()}catch(e){console.warn(e)}}if(!isFunc()&&!cfg.catalogoV2){const a=seedCatalog();if(a)toast("Lista completa de materiais adicionada: "+a+" itens na aba Financeiro")}if(!isFunc()){if(!cfg.custoV1)migrateCusto();await autoClose();await syncContratos()}const n=await pendingCount();setState(n?"busy":"ok",n?n+" para enviar":"Salvo na nuvem");if(n)again=true}
     catch(e){console.warn("sync",e);const off=!navigator.onLine||/fetch|network|Failed/i.test(String(e&&e.message));
       setState(off?"offline":"err",off?"Sem internet · salvo no aparelho":"Erro ao sincronizar")}
     finally{busy=false;if(again){again=false;kick(1500)}}}
@@ -5242,7 +5344,7 @@ async function startApp(){appStarted=true;
   else if(lgMode!=="newpass")showLogin("in");
   window.addEventListener("online",async()=>{if(Sync.user()||!sb)return;try{const s=(await sb.auth.getSession()).data.session;if(s)await onSignedIn(s.user);else if(appStarted)showLogin("in")}catch(_){}});
 })();
-window.__boreal={Sync,ctl,renderPDF,makePdf,DB,refresh,convertToOS:id=>convertToOS(docs.find(d=>d.id===id)),docs:()=>docs,clients:()=>clients,showTab,mig37:async()=>{delete cfg.mig37;await refresh();return mig37()},mig40:async()=>{delete cfg.mig40;await refresh();return mig40()},mig41:async()=>{delete cfg.mig41;await refresh();return mig41()},cfg:()=>cfg};
+window.__boreal={Sync,ctl,renderPDF,makePdf,DB,refresh,convertToOS:id=>convertToOS(docs.find(d=>d.id===id)),docs:()=>docs,clients:()=>clients,showTab,mig37:async()=>{delete cfg.mig37;await refresh();return mig37()},mig40:async()=>{delete cfg.mig40;await refresh();return mig40()},mig41:async()=>{delete cfg.mig41;await refresh();return mig41()},mig44:async()=>{delete cfg.mig44;await refresh();return mig44()},cfg:()=>cfg};
 })();
 </script>
 </body>
