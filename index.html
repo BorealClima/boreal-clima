@@ -82,8 +82,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 .pixwrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.pixwrap canvas{background:#fff;border-radius:10px;border:1px solid #D9E6F7;width:220px;height:220px}
 .balcheck{border-radius:12px;padding:10px 14px;font-weight:700;margin-top:10px}.balcheck.ok{background:#E7F6EE;color:#0E6B3F}.balcheck.bad{background:#FDECEC;color:#B42318}
 .dre .grp{background:#F4F7FB;font-weight:800;color:var(--navy);font-size:13px;letter-spacing:.4px}
-.dre .ind{padding-left:28px}.dre .ind small{display:block;margin:2px 0 0}.dre>div>span:last-child{white-space:nowrap}
+.dre .ind{padding-left:28px}.dre .sub2{padding-left:46px!important;font-size:13.5px!important;color:var(--muted);background:#FBFCFE}.dre .ind small{display:block;margin:2px 0 0}.dre>div>span:last-child{white-space:nowrap}
 .balind{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:8px}
+.resbar{height:10px;background:#DCE6F2;border-radius:6px;overflow:hidden;margin:8px 0 4px}.resbar i{display:block;height:100%;background:var(--blue);border-radius:6px}.resbar.ok i{background:#17905A}
 .balind>div{background:var(--ice);border-radius:12px;padding:14px 16px}.balind b{display:block;font-size:24px;color:var(--navy)}.balind span{font-size:13px;color:var(--muted)}.balind small{display:block;margin-top:4px;font-size:13px;color:var(--text)}
 .pinin{font-size:28px!important;letter-spacing:10px;text-align:center;font-weight:800}
 #osExtra .mcat{margin-top:10px}#osExtra .mcbody .btn{margin:8px 6px 0 0}
@@ -920,6 +921,8 @@ body.func .adm{display:none!important}
     <section class="card"><h2>🟢 Ativo <span class="right" style="font-size:13px;color:var(--muted);font-weight:600">o que a empresa tem</span></h2><div class="dre" id="balAtivo"></div></section>
     <section class="card"><h2>🔴 Passivo e Patrimônio Líquido <span class="right" style="font-size:13px;color:var(--muted);font-weight:600">de onde veio</span></h2><div class="dre" id="balPassivo"></div></section>
   </div>
+  <section class="card"><h2>🛡 Reservas</h2><p class="hint">Partes do dinheiro do banco separadas para um fim. Não é dinheiro a mais: já está dentro do Banco.</p><div class="balind" id="balRes"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn line small" type="button" id="balUsaGar">🛡 Usar reserva de garantia</button><button class="btn line small" type="button" id="balUsaDep">🔧 Usar reserva de depreciação</button></div></section>
   <section class="card"><h2>📊 Indicadores</h2><div class="balind" id="balInd"></div></section>
   <section class="card">
     <h2>📦 Estoque em tempo real</h2>
@@ -3912,7 +3915,7 @@ function finMonthBase(ym){const os=docs.filter(d=>osPago(d)&&osYM(d)===ym).map(f
 const CAIXAS={mat:"Materiais",boreal:"Caixa da Boreal",manut:"Caixa de manutenção",lucro:"Lucro / Salário"};
 const TETO_GAR=10000,TETO_DEP=30000;
 const CAT_SERV=["Combustível","Alimentação","Estacionamento / pedágio","Imprevisto","Material extra","Outros"];
-const CAT_EMP=["Combustível","Alimentação","Estacionamento / pedágio","Veículo","Ferramentas","Telefone / internet","Contador","Propaganda","Documentos / taxas","Aluguel","Outros"];
+const CAT_EMP=["Garantia / retorno","Combustível","Alimentação","Estacionamento / pedágio","Veículo","Ferramentas","Telefone / internet","Contador","Propaganda","Documentos / taxas","Aluguel","Outros"];
 const FONTE={boreal:"Caixa Boreal",gar:"Reserva de garantia",dep:"Reserva de depreciação"};
 function finCfg(){if(!cfg.fin||typeof cfg.fin!=="object")cfg.fin={};const f=cfg.fin;if(!f.mes||typeof f.mes!=="object")f.mes={};if(!Array.isArray(f.fixas))f.fixas=[];return f}
 async function saveFinCfg(){cfg.atualizadoEm=Date.now();LS.set("boreal_cfg",cfg);await DB.mark("cfg","main")}
@@ -4574,7 +4577,8 @@ function balAt(ym){const B=balCfg(),K=caixaAte(ym),apl=aplAt(ym),rec=aRecAt(ym),
   const bens=B.bens.map(b=>{const x=bemAt(b,ym);return x?Object.assign({b},x):null}).filter(Boolean);
   const divs=B.divs.map(d=>Object.assign({d},divAt(d,ym))).filter(x=>x.c||x.l);
   const S=(a,f)=>r2(a.reduce((t,x)=>t+f(x),0));const anc=S(bens,x=>x.atual),ac=r2(K.din+K.conta+apl+rec+est),at=r2(ac+anc),pc=S(divs,x=>x.c),pnc=S(divs,x=>x.l),pas=r2(pc+pnc),pl=r2(at-pas),CP=capAt(ym),cap=CP.cap,ret=CP.ret;
-  return{ym,K,apl,rec,est,ac,bens,bensV:S(bens,x=>x.v),depAc:S(bens,x=>x.acum),anc,at,divs,pc,pnc,pas,pl,cap,ret,lucAc:r2(pl-cap+ret)}}
+  const res=r2((K.gar||0)+(K.dep||0));
+  return{ym,K,res,apl,rec,est,ac,bens,bensV:S(bens,x=>x.v),depAc:S(bens,x=>x.acum),anc,at,divs,pc,pnc,pas,pl,cap,ret,lucAc:r2(pl-cap+ret)}}
 let balYM=ymNow(),balEdit=null,divEdit=null;
 const mRb=v=>(v<0?"− R$ ":"R$ ")+fmt(Math.abs(v));
 function renderBal(){const r=balAt(balYM),P=balAt(ymShift(balYM,-1)),cur=ymNow(),B=balCfg();
@@ -4585,7 +4589,8 @@ function renderBal(){const r=balAt(balYM),P=balAt(ymShift(balYM,-1)),cur=ymNow()
   const row=(l,v,c,sm)=>'<div class="'+(c||"")+'"><span>'+l+(sm?"<small>"+sm+"</small>":"")+'</span><span class="'+(c?"":v<0?"neg":"")+'">'+mRb(v)+"</span></div>";
   const K=r.K;
   $("#balAtivo").innerHTML='<div class="grp"><span>ATIVO CIRCULANTE</span><span>'+mRb(r.ac)+"</span></div>"+
-    row("Caixa (dinheiro vivo)",K.din,"ind")+row("Banco (conta da empresa)",K.conta,"ind","garantia "+mRb(K.gar)+" · depreciação "+mRb(K.dep)+" · Caixa Boreal "+mRb(K.bor))+
+    row("Caixa (dinheiro vivo)",K.din,"ind")+row("Banco (conta da empresa)",K.conta,"ind","guardado em reservas + livre")+
+    '<div class="ind sub2"><span>↳ 🛡 Reserva de garantia</span><span>'+mRb(K.gar)+"</span></div>"+'<div class="ind sub2"><span>↳ 🔧 Reserva de depreciação</span><span>'+mRb(K.dep)+"</span></div>"+'<div class="ind sub2"><span>↳ 💰 Livre no banco</span><span>'+mRb(r2(K.conta-K.gar-K.dep))+"</span></div>"+
     (r.apl?row("Aplicações financeiras",r.apl,"ind"):"")+row("Contas a receber",r.rec,"ind","OS a receber")+row("Estoque",r.est,"ind")+
     '<div class="grp"><span>ATIVO NÃO CIRCULANTE</span><span>'+mRb(r.anc)+"</span></div>"+
     (r.bens.length?r.bens.map(x=>row(esc(x.b.nome||"Bem"),x.atual,"ind","pago "+mRb(x.v)+" · desgaste "+mRb(x.acum))).join("")+row("Valor pago pelos bens",r.bensV,"ind")+row("(−) Depreciação acumulada",-r.depAc,"ind"):'<div class="ind"><span class="hint" style="margin:0">Nenhum bem cadastrado. Cadastre abaixo.</span><span></span></div>')+
@@ -4595,8 +4600,11 @@ function renderBal(){const r=balAt(balYM),P=balAt(ymShift(balYM,-1)),cur=ymNow()
     '<div class="grp"><span>PASSIVO NÃO CIRCULANTE · depois de 12 meses</span><span>'+mRb(r.pnc)+"</span></div>"+
     (r.divs.filter(x=>x.l).map(x=>row(esc(x.d.nome||"Dívida"),x.l,"ind",(x.rest-12)+" parcela"+(x.rest-12>1?"s":""))).join("")||'<div class="ind"><span class="hint" style="margin:0">Nada a longo prazo.</span><span></span></div>')+
     row("Total do passivo",r.pas,"sub")+
-    '<div class="grp"><span>PATRIMÔNIO LÍQUIDO</span><span>'+mRb(r.pl)+"</span></div>"+row("Capital investido",r.cap,"ind","aportes, bens trazidos e estoque inicial")+(r.ret?row("(−) Retiradas do dono",-r.ret,"ind"):"")+row("Lucros (ou prejuízos) acumulados",r.lucAc,"ind")+
+    '<div class="grp"><span>PATRIMÔNIO LÍQUIDO</span><span>'+mRb(r.pl)+"</span></div>"+row("Capital investido",r.cap,"ind","aportes, bens trazidos e estoque inicial")+(r.ret?row("(−) Retiradas do dono",-r.ret,"ind"):"")+(r.res?row("Reservas de lucro",r.res,"ind","🛡 garantia "+mRb(K.gar)+" · 🔧 depreciação "+mRb(K.dep)):"")+row(r.res?"Lucros acumulados livres":"Lucros (ou prejuízos) acumulados",r2(r.lucAc-r.res),"ind")+
     row("TOTAL DO PASSIVO + PL",r2(r.pas+r.pl),"fin");
+  {const M=K.mes||{},pg=Math.min(100,Math.round((K.gar||0)/TETO_GAR*100)),pd=Math.min(100,Math.round((K.dep||0)/TETO_DEP*100)),cob=r.depAc>0?Math.round((K.dep||0)/r.depAc*100):null;
+    $("#balRes").innerHTML='<div><span>🛡 Reserva de garantia</span><b>'+mRb(K.gar||0)+'</b><div class="resbar'+(pg>=100?" ok":"")+'"><i style="width:'+pg+'%"></i></div><small>'+pg+"% do teto de R$ "+fmt(TETO_GAR)+". Este mês: entrou "+mRb(M.gIn||0)+" · usado "+mRb(M.usoGar||0)+".<br>Vem da margem dos materiais vendidos e cobre retornos em garantia.</small></div>"+
+      '<div><span>🔧 Reserva de depreciação</span><b>'+mRb(K.dep||0)+'</b><div class="resbar'+(pd>=100?" ok":"")+'"><i style="width:'+pd+'%"></i></div><small>'+pd+"% do teto de R$ "+fmt(TETO_DEP)+". Este mês: entrou "+mRb(M.dIn||0)+" · usado "+mRb(M.usoDep||0)+".<br>"+(cob!=null?'<span style="font-weight:800;color:var(--navy)">Cobre '+cob+"% do desgaste dos seus bens</span> (desgaste acumulado "+mRb(r.depAc)+"). "+(cob>=100?"✓ Em dia.":"Guarde mais para trocar carro e ferramentas no futuro."):"Cadastre os bens para ver quanto a reserva cobre do desgaste.")+"</small></div>"}
   const liq=r.pc>0?r2(r.ac/r.pc):null,end=r.at>0?Math.round(r.pas/r.at*100):0,dPL=r2(r.pl-P.pl);
   $("#balInd").innerHTML='<div><span>Liquidez corrente</span><b>'+(liq==null?"Sem contas":liq.toFixed(2).replace(".",","))+"</b><small>"+(liq==null?"Não há contas a pagar nos próximos 12 meses.":"Para cada R$ 1,00 a pagar em 12 meses, a empresa tem R$ "+fmt(liq)+". "+(liq>=1.5?"✓ Folgado.":liq>=1?"Justo, mas paga.":"⚠ Falta dinheiro de curto prazo."))+"</small></div>"+
     '<div><span>Endividamento</span><b>'+end+"%</b><small>"+(end===0?"Nenhum bem financiado por dívida.":"De tudo o que a empresa tem, "+end+"% é dívida. "+(end<=50?"✓ Saudável.":"⚠ Acima de 50%: cuidado."))+"</small></div>"+
@@ -4657,6 +4665,7 @@ $("#balMovList").addEventListener("click",e=>{const r=e.target.closest("[data-bm
   if(k==="vnd"){const b=B.bens.find(x=>x.id===id);return openBM("vnd",b&&Object.assign({id:b.id},b.venda,{bem:b.id}))}
   if(k==="ant"){const d=B.divs.find(x=>x.id===r.dataset.bmdid);const a=d&&(d.ant||[]).find(x=>x.id===id);return openBM("ant",a&&Object.assign({div:d.id},a))}});
 $("#balMovBtn").onclick=()=>openM("#mBMenu");
+$("#balUsaGar").onclick=()=>openSai(null,"empresa",{fonte:"gar",cat:"Garantia / retorno"});$("#balUsaDep").onclick=()=>openSai(null,"empresa",{fonte:"dep",cat:"Ferramentas"});
 $("#mBMenu").addEventListener("click",e=>{const b=e.target.closest("[data-bmm]");if(!b)return;closeM($("#mBMenu"));const m=b.dataset.bmm;if(m==="trf")return openMov(null);openBM(m,null)});
 let bmMode="",bmEd=null;
 function openBM(mode,x){bmMode=mode;bmEd=x||null;const B=balCfg();$$("#mBM [data-bm]").forEach(l=>{const t=l.dataset.bm.split(" ");l.hidden=!(t.includes("all")||t.includes(mode))});
@@ -4707,13 +4716,13 @@ async function renderBalPDF(r){try{await (document.fonts&&document.fonts.ready)}
     const col=k==="fin"?"#fff":k?C.navy:(v<0?"#B42318":C.text);d.text(l,MX+(k?16:36),d.y+(k?12:9),k?"800":"500",k==="fin"?21:19,col);if(v!=null)d.text(mRb(v),PW-MX-16,d.y+(k?12:9),k?"800":"600",k==="fin"?21:19,col,"right");
     d.y+=h;if(!k){d.g.fillStyle=C.line;d.g.fillRect(MX,d.y-4,CW,1.5)}};
   d.section("Ativo · o que a empresa tem");
-  line("ATIVO CIRCULANTE",r.ac,"grp");line("Caixa (dinheiro vivo)",K.din);line("Banco (conta da empresa)",K.conta);if(r.apl)line("Aplicações financeiras",r.apl);line("Contas a receber (OS a receber)",r.rec);line("Estoque",r.est);
+  line("ATIVO CIRCULANTE",r.ac,"grp");line("Caixa (dinheiro vivo)",K.din);line("Banco (conta da empresa)",K.conta);if(K.gar||K.dep)line("   dos quais: reserva de garantia "+mRb(K.gar)+" · reserva de depreciação "+mRb(K.dep),null);if(r.apl)line("Aplicações financeiras",r.apl);line("Contas a receber (OS a receber)",r.rec);line("Estoque",r.est);
   line("ATIVO NÃO CIRCULANTE",r.anc,"grp");r.bens.forEach(x=>line((x.b.nome||"Bem")+" (pago R$ "+fmt(x.v)+")",x.atual));if(r.bens.length)line("(−) Depreciação acumulada: R$ "+fmt(r.depAc),null);
   line("TOTAL DO ATIVO",r.at,"fin");d.y+=10;
   d.section("Passivo e patrimônio líquido · de onde veio");
   line("PASSIVO CIRCULANTE (até 12 meses)",r.pc,"grp");r.divs.filter(x=>x.c).forEach(x=>line(x.d.nome||"Dívida",x.c));
   line("PASSIVO NÃO CIRCULANTE (depois de 12 meses)",r.pnc,"grp");r.divs.filter(x=>x.l).forEach(x=>line(x.d.nome||"Dívida",x.l));
-  line("PATRIMÔNIO LÍQUIDO",r.pl,"grp");line("Capital investido",r.cap);if(r.ret)line("(−) Retiradas do dono",-r.ret);line("Lucros (ou prejuízos) acumulados",r.lucAc);
+  line("PATRIMÔNIO LÍQUIDO",r.pl,"grp");line("Capital investido",r.cap);if(r.ret)line("(−) Retiradas do dono",-r.ret);if(r.res)line("Reservas de lucro (garantia "+mRb(K.gar)+" · depreciação "+mRb(K.dep)+")",r.res);line(r.res?"Lucros acumulados livres":"Lucros (ou prejuízos) acumulados",r2(r.lucAc-r.res));
   line("TOTAL DO PASSIVO + PATRIMÔNIO LÍQUIDO",r2(r.pas+r.pl),"fin");d.y+=10;
   const liq=r.pc>0?r2(r.ac/r.pc):null,end=r.at>0?Math.round(r.pas/r.at*100):0;
   d.fields([["Liquidez corrente",liq==null?"Sem contas a pagar em 12 meses":liq.toFixed(2).replace(".",",")],["Endividamento",end+"%"],["Conferência","Ativo = Passivo + PL ✓"]],3);
@@ -5093,14 +5102,14 @@ $("#sValor").addEventListener("blur",e=>{if(e.target.value.trim())e.target.value
 $("#sSave").onclick=async()=>{const data=$("#sData").value,valor=parseMoney($("#sValor").value);if(!data||!valor){toast("Coloque a data e o valor");return}
   const x=Object.assign({},saiEdit||{id:uid(),criadoEm:Date.now()},{tipo:saiTipo,data,valor,cat:$("#sCat").value,pago:$("#sPago").value,fonte:$("#sFonte").value,osId:saiTipo==="servico"?$("#sOs").value:"",desc:$("#sDesc").value.trim(),link:linkFix($("#sLink").value),file:saiFile||"",
     mime:saiFile&&saiFile.startsWith("data:")?(saiFile.match(/^data:(.*?);/)||[])[1]:(saiEdit&&saiEdit.mime)||(saiFile?"image/jpeg":""),atualizadoEm:Date.now()});
-  delete x.caixa;await DB.put("saidas",x);saidas=await DB.all("saidas");closeM($("#mSai"));if(data.slice(0,7)!==finYM&&data.slice(0,7)<=ymNow())finYM=data.slice(0,7);renderFin();$("#lancBox").open=true;toast("Lançado: R$ "+fmt(valor)+" · "+x.cat)};
+  delete x.caixa;await DB.put("saidas",x);saidas=await DB.all("saidas");closeM($("#mSai"));if(data.slice(0,7)!==finYM&&data.slice(0,7)<=ymNow())finYM=data.slice(0,7);renderFin();if(tab==="bal")renderBal();$("#lancBox").open=true;toast("Lançado: R$ "+fmt(valor)+" · "+x.cat)};
 $("#sDel").onclick=async()=>{if(!saiEdit)return;if(!(await ask("Excluir este lançamento?",(saiEdit.desc||saiEdit.cat)+" · R$ "+fmt(saiEdit.valor),"Excluir")))return;await DB.del("saidas",saiEdit.id);saidas=await DB.all("saidas");closeM($("#mSai"));renderFin()};
 let movEdit=null;
 function openMov(x){movEdit=x||null;$("#mvT").textContent=x?"Editar movimentação":"Movimentar";$("#mvTipo").value=x?(x.de||"din"):"din";$("#mvData").value=x?x.data:(finYM===ymNow()?today():finYM+"-01");
   $("#mvValor").value=x&&x.valor?fmt(x.valor):"";$("#mvDesc").value=x?x.desc||"":"";$("#mvDel").hidden=!x;$("#mvUso").hidden=!!x;openM("#mMov")}
 $("#lMov").onclick=()=>openMov(null);
 $("#mvValor").addEventListener("blur",e=>{if(e.target.value.trim())e.target.value=fmt(parseMoney(e.target.value))});
-$("#mvGar").onclick=()=>{closeM($("#mMov"));openSai(null,"servico",{fonte:"gar",cat:"Imprevisto"})};
+$("#mvGar").onclick=()=>{closeM($("#mMov"));openSai(null,"empresa",{fonte:"gar",cat:"Garantia / retorno"})};
 $("#mvDepr").onclick=()=>{closeM($("#mMov"));openSai(null,"empresa",{fonte:"dep",cat:"Ferramentas"})};
 $("#mvSave").onclick=async()=>{const data=$("#mvData").value,valor=parseMoney($("#mvValor").value);if(!data||!valor){toast("Coloque a data e o valor");return}
   const x=Object.assign({},movEdit||{id:uid(),criadoEm:Date.now()},{tipo:"mov",de:$("#mvTipo").value,data,valor,desc:$("#mvDesc").value.trim(),cat:"Movimentação",atualizadoEm:Date.now()});
@@ -5329,7 +5338,7 @@ $("#teamList").addEventListener("click",async e=>{const b=e.target.closest("[dat
 /* ============================================================
    NUVEM (Supabase): login + sincronização
    ============================================================ */
-const APP_VERSION="Versão 48 · 01/12/2026 · Sem conferir saldo";
+const APP_VERSION="Versão 49 · 01/12/2026 · Reservas no Balanço";
 const SB_URL="https://xipiemiyvrwfxosbfpvl.supabase.co",SB_KEY="sb_publishable_RtUvyM---ErVKDlMnonTVg_AEy9yL5I";
 let sb=null,appStarted=false;
 function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+s.length.toString(36)}
