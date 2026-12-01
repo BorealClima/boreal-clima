@@ -4442,6 +4442,10 @@ async function mig45(){if(cfg.mig45)return;const B=balCfg();let ch=false;
   if(Number(B.capital)>0&&!(B.apos||[]).some(a=>a.mig)){const first=finYMs(ymNow())[0]||ymNow();B.apos=(B.apos||[]).concat([{id:uid(),tipo:"apo",data:first+"-01",valor:Number(B.capital),para:"conta",obs:"Capital inicial",mig:1}]);B.capital=0;ch=true}
   B.bens.forEach(b=>{if(!b.orig){b.orig="cap";ch=true}});B.divs.forEach(d=>{if(!d.paga){d.paga="manual";d.dest=d.dest||"nada";ch=true}});
   cfg.mig45=Date.now();if(ch)await saveBal();else await saveCfgGrupos()}
+async function mig50(){if(cfg.mig50)return;let n=0;
+  for(const x of notas.filter(x=>x.inicial)){const y=Object.assign({},x,{inicial:false,obs:"Entrada de estoque (corrigido: era estoque inicial)",fornecedor:(x.fornecedor==="Estoque inicial"?"Compra de estoque":x.fornecedor),atualizadoEm:Date.now()});await DB.put("notas",y);n++}
+  if(n){notas=await DB.all("notas");if(tab==="fin")renderFin();if(tab==="bal")renderBal();toast("🗃 "+n+" registro"+(n>1?"s":"")+" de estoque inicial virou entrada de compra (pago pelo banco)")}
+  cfg.mig50=Date.now();await saveCfgGrupos()}
 async function mig44(){if(cfg.mig44)return;let n=0,m=0;
   for(const x of await DB.all("saidas")){if(x.tipo==="servico"){x.tipo="empresa";x.atualizadoEm=Date.now();await DB.put("saidas",x);n++}}
   for(const c of await DB.all("clients")){const L=Array.isArray(c.maqs)?c.maqs:[];if(L.length<2)continue;const keep={},out=[];let ch=false;
@@ -4843,7 +4847,7 @@ function entRow(it){it=it||{};return'<div class="entrow"><input type="text" data
 function entRead(){return $$("#entRows .entrow").map(r=>({nome:r.querySelector("[data-en=nome]").value.trim(),qtd:Number(String(r.querySelector("[data-en=qtd]").value).replace(",","."))||0,custo:parseMoney(r.querySelector("[data-en=custo]").value)})).filter(x=>x.nome&&x.qtd>0)}
 function entTot(){$("#entTot").textContent="Total: R$ "+fmt(r2(entRead().reduce((t,x)=>t+x.qtd*x.custo,0)))}
 function openEnt(n,ini){entEd=n||null;entFile=n?n.file||null:null;entIni=n?!!n.inicial:!!ini;$("#entT").textContent=entIni?"🗃 "+(n?"Editar estoque inicial":"Cadastrar estoque inicial"):(n?"📥 Editar entrada":"📥 Entrada de compra");
-  $("#entH").textContent=entIni?"Peças e materiais que você já tinha antes de usar o app. Entram no estoque e no capital investido, sem sair dinheiro do banco.":"Os itens entram no estoque com o custo que você pagou. O valor sai da Conta da empresa.";$("#entData").value=n?n.data:today();$("#entForn").value=n?n.fornecedor||"":"";$("#entLink").value=n?n.link||"":"";
+  $("#entH").textContent=entIni?"⚠ Use só para material que já era seu antes de usar o app: entra no capital investido e NÃO sai dinheiro do banco. Se foi pago com dinheiro da empresa, use 📥 Entrada de compra.":"Os itens entram no estoque com o custo que você pagou. O valor sai da Conta da empresa.";$("#entData").value=n?n.data:today();$("#entForn").value=n?n.fornecedor||"":"";$("#entLink").value=n?n.link||"":"";
   $("#entRows").innerHTML=(n&&n.itens&&n.itens.length?n.itens:[{}]).map(entRow).join("");entTot();$("#entPrev").innerHTML=entFile?'<span class="sigok">✓ Nota anexada</span>':"";
   if(!$("#estqNames").options.length){const names=new Set();(cfg.materiais||[]).forEach(x=>names.add(x.nome));$("#estqNames").innerHTML=[...names].map(x=>'<option value="'+esc(x)+'">').join("")}openM("#mEnt")}
 $("#entAdd").onclick=()=>openEnt(null);$("#entRowAdd").onclick=()=>{$("#entRows").insertAdjacentHTML("beforeend",entRow());entTot()};
@@ -5338,7 +5342,7 @@ $("#teamList").addEventListener("click",async e=>{const b=e.target.closest("[dat
 /* ============================================================
    NUVEM (Supabase): login + sincronização
    ============================================================ */
-const APP_VERSION="Versão 49 · 01/12/2026 · Reservas no Balanço";
+const APP_VERSION="Versão 50 · 01/12/2026 · Estoque inicial corrigido";
 const SB_URL="https://xipiemiyvrwfxosbfpvl.supabase.co",SB_KEY="sb_publishable_RtUvyM---ErVKDlMnonTVg_AEy9yL5I";
 let sb=null,appStarted=false;
 function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+s.length.toString(36)}
@@ -5356,7 +5360,7 @@ const Sync=(()=>{
     if(!sb||!user)return;
     if(!navigator.onLine){const n=await pendingCount();setState("offline",n?"Sem internet · "+n+" para enviar":"Sem internet · salvo no aparelho");return}
     if(busy){again=true;return}busy=true;setState("busy","Sincronizando…");
-    try{await push();await pull();if(!isFunc()){try{await mig37()}catch(e){console.warn(e)}try{await mig40()}catch(e){console.warn(e)}try{await mig41()}catch(e){console.warn(e)}try{await mig44()}catch(e){console.warn(e)}try{await mig45()}catch(e){console.warn(e)}}if(!isFunc()&&!cfg.catalogoV2){const a=seedCatalog();if(a)toast("Lista completa de materiais adicionada: "+a+" itens na aba Financeiro")}if(!isFunc()){if(!cfg.custoV1)migrateCusto();await autoClose();await syncContratos()}const n=await pendingCount();setState(n?"busy":"ok",n?n+" para enviar":"Salvo na nuvem");if(n)again=true}
+    try{await push();await pull();if(!isFunc()){try{await mig37()}catch(e){console.warn(e)}try{await mig40()}catch(e){console.warn(e)}try{await mig41()}catch(e){console.warn(e)}try{await mig44()}catch(e){console.warn(e)}try{await mig45()}catch(e){console.warn(e)}try{await mig50()}catch(e){console.warn(e)}}if(!isFunc()&&!cfg.catalogoV2){const a=seedCatalog();if(a)toast("Lista completa de materiais adicionada: "+a+" itens na aba Financeiro")}if(!isFunc()){if(!cfg.custoV1)migrateCusto();await autoClose();await syncContratos()}const n=await pendingCount();setState(n?"busy":"ok",n?n+" para enviar":"Salvo na nuvem");if(n)again=true}
     catch(e){console.warn("sync",e);const off=!navigator.onLine||/fetch|network|Failed/i.test(String(e&&e.message));
       setState(off?"offline":"err",off?"Sem internet · salvo no aparelho":"Erro ao sincronizar")}
     finally{busy=false;if(again){again=false;kick(1500)}}}
@@ -5518,7 +5522,7 @@ async function startApp(){appStarted=true;
   else if(lgMode!=="newpass")showLogin("in");
   window.addEventListener("online",async()=>{if(Sync.user()||!sb)return;try{const s=(await sb.auth.getSession()).data.session;if(s)await onSignedIn(s.user);else if(appStarted)showLogin("in")}catch(_){}});
 })();
-window.__boreal={Sync,ctl,renderPDF,makePdf,DB,refresh,convertToOS:id=>convertToOS(docs.find(d=>d.id===id)),docs:()=>docs,clients:()=>clients,showTab,mig37:async()=>{delete cfg.mig37;await refresh();return mig37()},mig40:async()=>{delete cfg.mig40;await refresh();return mig40()},mig41:async()=>{delete cfg.mig41;await refresh();return mig41()},mig44:async()=>{delete cfg.mig44;await refresh();return mig44()},mig45:async()=>{delete cfg.mig45;await refresh();return mig45()},cfg:()=>cfg};
+window.__boreal={Sync,ctl,renderPDF,makePdf,DB,refresh,convertToOS:id=>convertToOS(docs.find(d=>d.id===id)),docs:()=>docs,clients:()=>clients,showTab,mig37:async()=>{delete cfg.mig37;await refresh();return mig37()},mig40:async()=>{delete cfg.mig40;await refresh();return mig40()},mig41:async()=>{delete cfg.mig41;await refresh();return mig41()},mig44:async()=>{delete cfg.mig44;await refresh();return mig44()},mig45:async()=>{delete cfg.mig45;await refresh();return mig45()},mig50:async()=>{delete cfg.mig50;await refresh();return mig50()},cfg:()=>cfg};
 })();
 </script>
 </body>
