@@ -937,10 +937,11 @@ body.func .adm{display:none!important}
   </div></details></section>
   <section class="card"><details class="mcat" id="balCadBox" style="margin:0;border:0"><summary><span class="mcn" style="font-size:18px">✏️ Cadastros do balanço</span><span class="mcc" id="balCadSum"></span></summary><div class="mcbody">
     <p class="hint">Caixa, banco e contas a receber entram sozinhos do Financeiro. Aqui você cadastra o que o app não tem como saber.</p>
-    <h3 class="fint" style="margin-top:12px">💰 Aportes e retiradas do dono</h3>
+    <details class="mcat" id="balAposBox" style="margin-top:12px"><summary><span class="mcn">💰 Aportes e retiradas do dono</span><span class="mcc" id="balAposSum"></span></summary><div class="mcbody">
     <p class="hint">Dinheiro que você colocou na empresa (aporte) ou tirou além do pró-labore (retirada). Entra ou sai do banco ou do caixa na data, sem mexer na DRE.</p>
     <div id="balApos"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost small" type="button" id="balApoAdd">+ Aporte</button><button class="btn ghost small" type="button" id="balRetAdd">+ Retirada</button></div>
+    </div></details>
     <details class="mcat" id="balBensBox" style="margin-top:18px"><summary><span class="mcn">🚗 Bens da empresa</span><span class="mcc" id="balBensSum"></span></summary><div class="mcbody">
     <p class="imobnote">📌 <b>Política da empresa:</b> ferramentas, equipamentos e materiais com custo acima de R$ 600 por unidade são imobilizados, ou seja, cadastrados aqui como bem, com depreciação.</p>
     <p class="hint">Carro, ferramentas, máquinas, celular, computador… O app calcula o desgaste (depreciação) e o valor atual de cada um.</p>
@@ -4665,6 +4666,7 @@ function renderBal(){const r=balAt(balYM),P=balAt(ymShift(balYM,-1)),cur=ymNow()
   try{renderBalDisp(r)}catch(e){console.warn(e)}try{renderBalMovs()}catch(e){console.warn(e)}renderApos();try{renderEstqIn("#balEstList","#balEstSearch","#balEstSum")}catch(e){console.warn(e)}
   {const na=(B.apos||[]).length,nd=B.divs.length,nb=B.bens.length;$("#balCadSum").textContent=[na+" aporte"+(na===1?"":"s")+"/retirada"+(na===1?"":"s"),nb+" "+(nb===1?"bem":"bens"),nd+" dívida"+(nd===1?"":"s")].join(" · ")}
   {const L=B.divs.map(d=>divAt(d,balYM)),t=r2(L.reduce((x,y)=>x+(y.c||0)+(y.l||0),0)),n=L.filter(y=>(y.c||0)+(y.l||0)>0).length;$("#balDivsSum").textContent=n?n+" em aberto · "+mRb(t):(B.divs.length?"todas quitadas":"nenhuma")}
+  {const A=B.apos||[],ap=r2(A.filter(x=>x.tipo!=="ret").reduce((t,x)=>t+(Number(x.valor)||0),0)),rt=r2(A.filter(x=>x.tipo==="ret").reduce((t,x)=>t+(Number(x.valor)||0),0));$("#balAposSum").textContent=A.length?"aportes "+mRb(ap)+(rt?" · retiradas "+mRb(rt):""):"nenhum"}
   $("#balBensSum").textContent=B.bens.length?B.bens.length+" "+(B.bens.length>1?"bens":"bem")+" · "+mRb(r.anc):"nenhum";
   $("#balBens").innerHTML=B.bens.length?B.bens.slice().sort((a,b)=>(a.data||"").localeCompare(b.data||"")).map(b=>{const x=bemAt(b,balYM)||bemAt(b,"9999-12")||{atual:Number(b.valor)||0,mes:0};
     return'<div class="nrow"><div class="nic">'+({"Veículo":"🚗","Ferramentas":"🔧","Máquinas e equipamentos":"⚙️","Computador / celular":"📱","Móveis":"🪑"}[b.cat]||"📦")+'</div><div class="ni"><b>'+esc(b.nome||"Bem")+"</b><span>"+esc(b.cat||"")+" · comprado em "+br(b.data)+" · "+({conta:"pago pelo banco",din:"pago no caixa",fin:"financiado",cap:"já era seu"}[b.orig||"cap"])+(b.venda?" · <b>vendido em "+br(b.venda.data)+" por R$ "+fmt(b.venda.valor)+"</b>":"")+" · "+(b.vida||5)+" anos · desgaste de R$ "+fmt(bemAt(b,"9999-12")?bemAt(b,"9999-12").mes:0)+'/mês</span></div><div class="nv">R$ '+fmt(Number(b.valor)||0)+'</div><div class="na"><button class="btn line small" type="button" data-bem="'+b.id+'">Editar</button></div></div>'}).join(""):'<p class="hint" style="margin:6px 0">Nenhum bem cadastrado.</p>';
@@ -5486,7 +5488,7 @@ $("#teamList").addEventListener("click",async e=>{const b=e.target.closest("[dat
 /* ============================================================
    NUVEM (Supabase): login + sincronização
    ============================================================ */
-const APP_VERSION="Versão 55 · 01/12/2026 · Dívidas minimizadas";
+const APP_VERSION="Versão 56 · 01/12/2026 · Aportes minimizados";
 const SB_URL="https://xipiemiyvrwfxosbfpvl.supabase.co",SB_KEY="sb_publishable_RtUvyM---ErVKDlMnonTVg_AEy9yL5I";
 let sb=null,appStarted=false;
 function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+s.length.toString(36)}
