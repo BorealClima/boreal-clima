@@ -83,6 +83,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 .dre .disp{font-size:20px!important;font-weight:800;background:#E7F6EE;color:#0E6B3F}.dre .disp.bad{background:#FDECEC;color:#B42318}.dre .disp span:last-child{color:inherit!important}
 .estq-th{width:40px;height:40px;border-radius:8px;object-fit:cover;border:1px solid var(--line)}#esthFoto img{max-width:100%;max-height:240px;border-radius:10px;border:1px solid var(--line)}.serow{display:grid;grid-template-columns:1fr 90px 40px;gap:8px;margin-bottom:6px}.serow small{grid-column:1/-1;margin-top:-4px}
 .imobnote{background:#FFF7E0;border:1px solid #F5D78A;color:#7A5200;border-radius:10px;padding:10px 12px;font-size:13.5px;margin:6px 0 10px}.imobw{background:#FFF7E0;border:1px solid #F5D78A;color:#7A5200;border-radius:10px;padding:10px 12px;font-size:13.5px;margin-top:10px}.imobw .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
+#pnCards .pndisp{background:#E7F6EE;color:#0E6B3F;cursor:pointer}#pnCards .pndisp b{color:#0E6B3F}#pnCards .pndisp.bad{background:#FDECEC;color:#B42318}#pnCards .pndisp.bad b{color:#B42318}
 .balcheck{border-radius:12px;padding:10px 14px;font-weight:700;margin-top:10px}.balcheck.ok{background:#E7F6EE;color:#0E6B3F}.balcheck.bad{background:#FDECEC;color:#B42318}
 .dre .grp{background:#F4F7FB;font-weight:800;color:var(--navy);font-size:13px;letter-spacing:.4px}
 .dre .ind{padding-left:28px}.dre .sub2{padding-left:46px!important;font-size:13.5px!important;color:var(--muted);background:#FBFCFE}.dre .ind small{display:block;margin:2px 0 0}.dre>div>span:last-child{white-space:nowrap}
@@ -4673,6 +4674,7 @@ function renderBal(){const r=balAt(balYM),P=balAt(ymShift(balYM,-1)),cur=ymNow()
   $("#balDivs").innerHTML=B.divs.length?B.divs.map(d=>{const x=divAt(d,balYM);return'<div class="nrow"><div class="nic">💳</div><div class="ni"><b>'+esc(d.nome||"Dívida")+"</b><span>"+(d.n||1)+"x de R$ "+fmt(Number(d.parc)||0)+" · 1ª em "+ymLabel(d.ini||"").toLowerCase()+" · "+(x.rest?"faltam "+x.rest:"✓ quitada")+(divAuto(d)?" · sai sozinha do "+(d.paga==="din"?"caixa":"banco"):"")+(divJurP(d)?" · juros R$ "+fmt(divJurP(d))+"/mês":"")+(d.bemId?" · financiamento do bem":"")+'</span></div><div class="nv">R$ '+fmt(r2(x.c+x.l))+'</div><div class="na"><button class="btn line small" type="button" data-div="'+d.id+'">Editar</button></div></div>'}).join(""):'<p class="hint" style="margin:6px 0">Nenhuma dívida cadastrada.</p>';
   $("#balDepAuto").checked=B.depAuto!==false;const dm=depBens(cur);
   $("#balDepH").textContent=B.bens.length?(B.depAuto!==false?"Ligado: a depreciação de "+ymLabel(cur).toLowerCase()+" na DRE é R$ "+fmt(dm)+" (soma do desgaste mensal dos bens)"+(B.depDesde?", a partir de "+ymLabel(B.depDesde).toLowerCase():"")+".":"Desligado: você digita a depreciação à mão em Financeiro → Ajustes do mês."):"Cadastre os bens para o app calcular sozinho."}
+$("#pnCards").addEventListener("click",e=>{if(e.target.closest("#pnDisp")){balYM=ymNow();showTab("bal");setTimeout(()=>{const x=$("#balDisp");if(x)x.scrollIntoView({behavior:"smooth",block:"center"})},200)}});
 $("#balPrev").onclick=()=>{balYM=ymShift(balYM,-1);renderBal()};$("#balNext").onclick=()=>{if(balYM<ymNow()){balYM=ymShift(balYM,1);renderBal()}};
 ["#bemValor","#divParc","#bemEnt","#bemParc","#divPrin","#apoValor"].forEach(k=>$(k).addEventListener("blur",e=>{if(e.target.value.trim())e.target.value=fmt(parseMoney(e.target.value))}));
 $("#balDepAuto").addEventListener("change",async e=>{const B=balCfg();B.depAuto=e.target.checked;if(B.depAuto&&!B.depDesde&&B.bens.length)B.depDesde=ymNow();await saveBal();renderBal();toast(e.target.checked?"Depreciação automática ligada":"Depreciação automática desligada")});
@@ -5458,7 +5460,8 @@ function renderPainel(){try{renderPnMaq()}catch(e){console.warn(e)}const cur=ymN
   const fm=months.map(m=>finMonthBase(m)),tot=fm.reduce((s,r)=>s+r.bruto,0),nOS=fm.reduce((s,r)=>s+r.os.length,0),media=nOS?tot/nOS:0,from=months[0]+"-01";
   const orcs=docs.filter(d=>d.type==="orc"&&(d.data||"")>=from),apr=orcs.filter(d=>d.status==="aprovado").length,lost=orcs.filter(d=>orcReleased(d)).length,abertos=orcs.length-apr-lost;
   const conv=apr+lost?Math.round(apr/(apr+lost)*100):0;const ctAt=contratos.filter(c=>c.ativo!==false),fixa=ctAt.reduce((s,c)=>s+(Number(c.valor)||0)/(Number(c.meses)||1),0);
-  $("#pnCards").innerHTML='<div class="big">Faturamento (12 meses)<b>R$ '+fmt(tot)+'</b></div><div>Valor médio por OS<b>R$ '+fmt(media)+'</b></div><div>OS concluídas<b>'+nOS+'</b></div><div>Orçamentos que viram serviço<b>'+conv+'%</b><span style="font-weight:500">'+apr+" fechados · "+lost+" não fecharam · "+abertos+' em aberto</span></div><div>Contratos ativos<b>'+ctAt.length+'</b><span style="font-weight:500">≈ R$ '+fmt(fixa)+" por mês</span></div>";
+  let dispH="";try{const K=caixaAte(ymNow()),dv=r2(K.conta+K.din-K.gar-K.dep);dispH='<div class="pndisp'+(dv<0?" bad":"")+'" role="button" tabindex="0" id="pnDisp">💵 Disponível agora<b>'+(dv<0?"− R$ ":"R$ ")+fmt(Math.abs(dv))+'</b><span style="font-weight:500">banco + caixa − reservas · toque para ver no Balanço</span></div>'}catch(e){console.warn(e)}
+  $("#pnCards").innerHTML=dispH+'<div class="big">Faturamento (12 meses)<b>R$ '+fmt(tot)+'</b></div><div>Valor médio por OS<b>R$ '+fmt(media)+'</b></div><div>OS concluídas<b>'+nOS+'</b></div><div>Orçamentos que viram serviço<b>'+conv+'%</b><span style="font-weight:500">'+apr+" fechados · "+lost+" não fecharam · "+abertos+' em aberto</span></div><div>Contratos ativos<b>'+ctAt.length+'</b><span style="font-weight:500">≈ R$ '+fmt(fixa)+" por mês</span></div>";
   const max=Math.max(1,...fm.map(r=>r.bruto)),W=640,H=230,bw=W/12;const ab=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
   const k=v=>v>=1000?(v/1000).toFixed(v>=10000?0:1).replace(".",",")+" mil":String(Math.round(v));
   $("#pnChart").innerHTML='<svg viewBox="0 0 '+W+" "+H+'" style="width:100%;height:auto;display:block" role="img" aria-label="Faturamento dos últimos 12 meses">'+fm.map((r,i)=>{const h=Math.round((r.bruto/max)*(H-60)),x=i*bw+8,y=H-28-h,isC=months[i]===cur;
@@ -5488,7 +5491,7 @@ $("#teamList").addEventListener("click",async e=>{const b=e.target.closest("[dat
 /* ============================================================
    NUVEM (Supabase): login + sincronização
    ============================================================ */
-const APP_VERSION="Versão 56 · 01/12/2026 · Aportes minimizados";
+const APP_VERSION="Versão 57 · 01/12/2026 · Disponível no Painel";
 const SB_URL="https://xipiemiyvrwfxosbfpvl.supabase.co",SB_KEY="sb_publishable_RtUvyM---ErVKDlMnonTVg_AEy9yL5I";
 let sb=null,appStarted=false;
 function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+s.length.toString(36)}
