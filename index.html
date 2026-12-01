@@ -301,6 +301,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 .acct span{flex:1;min-width:180px;color:var(--navy);font-weight:600;font-size:14px;word-break:break-all}
 body.func .adm{display:none!important}
 .fonly{display:none!important}body.func .fonly{display:flex!important}
+.maqchips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px;align-items:center}.maqchips:empty{display:none}.maqchips .lbl{font-size:13px;color:var(--muted);font-weight:700;align-self:center;margin-right:2px}
+.maqchips button{border:1.5px solid #BFD3EC;background:#F3F8FF;color:var(--navy);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.maqchips button.on{background:var(--blue);border-color:var(--blue);color:#fff}.maqchips button.new{background:#fff;border-style:dashed}
+.maqrow{cursor:pointer}.maqrow:hover{background:var(--ice)}
+.pill.venc{background:#FDECEC;color:#B42318}.pill.emdia{background:#DDF5E8;color:#0E6B41}
+#maqFotoPrev img{max-height:160px;border-radius:8px;border:1px solid var(--line)}
 .agbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.agbar .seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
 .agbar .seg button{border:0;background:none;padding:9px 12px;white-space:nowrap;font-weight:700;color:var(--muted);cursor:pointer;font:inherit;font-size:14px}.agbar .seg button.on{background:var(--navy);color:#fff}
 .agfree .durs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.agfree .durs button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-weight:700;cursor:pointer;font:inherit;font-size:14px;color:var(--navy)}
@@ -453,6 +459,7 @@ body.func .adm{display:none!important}
       <label class="f">CPF / CNPJ<input type="text" data-k="cliDoc" inputmode="numeric"></label>
       <label class="f">WhatsApp / Celular<input type="tel" data-k="cliTel" placeholder="(00) 00000-0000"></label>
       <label class="f">E-mail<input type="email" data-k="cliEmail"></label>
+      <div class="wide maqchips locchips"></div><input type="hidden" data-k="locId"><input type="hidden" data-k="locNome">
       <label class="f wide">Endereço do serviço<input type="text" data-k="cliEnd" placeholder="Rua, número, complemento"></label>
       <label class="f">Bairro<input type="text" data-k="cliBairro"></label>
       <label class="f">Cidade<input type="text" data-k="cliCidade"></label>
@@ -471,7 +478,7 @@ body.func .adm{display:none!important}
 
   <section class="card">
     <h2><span class="n">3</span>Equipamentos<button class="btn ghost small right addEq" type="button">+ Equipamento</button></h2>
-    <div class="eqList"></div>
+    <div class="maqchips"></div><div class="eqList"></div>
   </section>
 
   <section class="card">
@@ -534,6 +541,7 @@ body.func .adm{display:none!important}
       <label class="f">CPF / CNPJ<input type="text" data-k="cliDoc" inputmode="numeric"></label>
       <label class="f">WhatsApp / Celular<input type="tel" data-k="cliTel" placeholder="(00) 00000-0000"></label>
       <label class="f">E-mail<input type="email" data-k="cliEmail"></label>
+      <div class="wide maqchips locchips"></div><input type="hidden" data-k="locId"><input type="hidden" data-k="locNome">
       <label class="f wide">Endereço do serviço<input type="text" data-k="cliEnd" placeholder="Rua, número, complemento"></label>
       <label class="f">Bairro<input type="text" data-k="cliBairro"></label>
       <label class="f">Cidade<input type="text" data-k="cliCidade"></label>
@@ -545,7 +553,7 @@ body.func .adm{display:none!important}
 
   <section class="card">
     <h2><span class="n">3</span>Equipamentos<button class="btn ghost small right addEq" type="button">+ Equipamento</button></h2>
-    <div class="eqList"></div>
+    <div class="maqchips"></div><div class="eqList"></div>
   </section>
 
   <section class="card">
@@ -663,6 +671,7 @@ body.func .adm{display:none!important}
       <label class="f">CPF / CNPJ<input type="text" data-mp="cliDoc" inputmode="numeric"></label>
       <label class="f">WhatsApp / Celular<input type="tel" data-mp="cliTel" placeholder="(00) 00000-0000"></label>
       <label class="f">E-mail<input type="email" data-mp="cliEmail"></label>
+      <div class="wide maqchips" id="mpLocs"></div><input type="hidden" data-mp="locId"><input type="hidden" data-mp="locNome">
       <label class="f wide">Endereço do serviço<input type="text" data-mp="cliEnd" placeholder="Rua, número, complemento"></label>
       <label class="f">Bairro<input type="text" data-mp="cliBairro"></label>
       <label class="f">Cidade<input type="text" data-mp="cliCidade"></label>
@@ -674,6 +683,7 @@ body.func .adm{display:none!important}
     <h2><span class="n">2</span>Equipamento</h2>
     <div id="mpHist"></div>
     <div class="grid">
+      <div class="wide maqchips" id="mpMaqs"></div><input type="hidden" data-mp="mid">
       <label class="f wide">Identificação da máquina<input type="text" data-mp="eqId" list="mpEqNames" autocomplete="off" placeholder="Ex.: Split da sala, Quarto casal, Salão 1"></label>
       <label class="f">Tipo<select data-mp="tipo"><option>Split hi-wall</option><option>Piso-teto</option><option>Cassete</option><option>Janela</option><option>Multi-split</option><option>Outro</option></select></label>
       <label class="f">Tecnologia<select data-mp="tec"><option>Inverter</option><option>Convencional (on/off)</option></select></label>
@@ -929,6 +939,7 @@ body.func .adm{display:none!important}
     <section class="card"><h2>Serviços que mais saem</h2><div id="pnSvc"></div></section>
     <section class="card"><h2>Melhores clientes</h2><div id="pnCli"></div></section>
   </div>
+  <section class="card"><h2>🔔 Máquinas com manutenção vencida</h2><p class="hint">Clientes que já passaram da data da próxima manutenção. Um lembrete pelo WhatsApp costuma virar serviço.</p><div id="pnMaq"></div></section>
   <section class="card"><h2>🛡️ Garantias que vencem nos próximos 30 dias</h2><div id="pnGar"></div></section>
 </main>
 
@@ -938,6 +949,45 @@ body.func .adm{display:none!important}
 </div></div>
 
 <!-- Review modal -->
+<div class="modal" id="mLoc"><div class="sheet" style="max-width:600px">
+  <h3 id="locT">Novo local</h3>
+  <p class="hint" id="locCli" style="margin:0"></p>
+  <div class="grid" style="margin-top:10px">
+    <label class="f wide">Nome do local<input type="text" id="locNome" placeholder="Ex.: Casa, Loja Centro, Casa de praia, Apto 52"></label>
+    <label class="f wide">Endereço (rua, número, complemento)<input type="text" id="locEnd"></label>
+    <label class="f">Bairro<input type="text" id="locBairro"></label>
+    <label class="f">Cidade<input type="text" id="locCidade"></label>
+    <label class="f">UF<input type="text" id="locUf" maxlength="2"></label>
+    <label class="f">CEP<input type="text" id="locCep" inputmode="numeric"></label>
+    <label class="f">Contato no local<input type="text" id="locContato" placeholder="Ex.: Sr. João (porteiro)"></label>
+    <label class="f">WhatsApp do contato<input type="tel" id="locCtel" placeholder="(00) 00000-0000"></label>
+    <label class="f wide">Observação de acesso<input type="text" id="locObs" placeholder="Ex.: portão azul, pegar a chave na portaria"></label>
+  </div>
+  <div id="locHist" style="margin-top:12px"></div>
+  <div class="actions"><button class="btn danger" type="button" id="locDel">Excluir</button><span style="flex:1"></span><button class="btn line" type="button" data-close>Cancelar</button><button class="btn dark" type="button" id="locSave">Salvar local</button></div>
+</div></div>
+<div class="modal" id="mMaq"><div class="sheet" style="max-width:600px">
+  <h3 id="maqT">Nova máquina</h3>
+  <p class="hint" id="maqCli" style="margin:0"></p>
+  <div class="grid" style="margin-top:10px">
+    <label class="f wide">Nome / identificação<input type="text" id="maqNome" placeholder="Ex.: Split da sala, Quarto casal"></label>
+    <label class="f wide" id="maqLocL">Local<select id="maqLoc"></select></label>
+    <label class="f">Tipo<select id="maqTipo"></select></label>
+    <label class="f">Marca<input type="text" id="maqMarca" placeholder="Ex.: LG, Samsung, Midea"></label>
+    <label class="f">Capacidade (BTU/h)<select id="maqBtus"></select></label>
+    <label class="f">Gás<select id="maqGas"></select></label>
+    <label class="f">Modelo<input type="text" id="maqModelo"></label>
+    <label class="f">Nº de série<input type="text" id="maqSerie"></label>
+    <label class="f">Tensão<select id="maqTensao"><option value="">—</option><option>127 V</option><option>220 V</option><option>380 V</option></select></label>
+    <label class="f">Local / ambiente<input type="text" id="maqAmb" placeholder="Ex.: Sala, 2º andar"></label>
+    <label class="f">Data da instalação<input type="date" id="maqInst"></label>
+    <label class="f wide">Observação<input type="text" id="maqObs" placeholder="Ex.: dreno pela parede, condensadora no telhado"></label>
+  </div>
+  <div class="addph" style="margin-top:10px"><label class="btn line small filebtn">📷 Foto da etiqueta<input type="file" accept="image/*" capture="environment" id="maqCam"></label><label class="btn line small filebtn">🖼️ Galeria<input type="file" accept="image/*" id="maqGal"></label><button class="btn line small" type="button" id="maqFotoDel" hidden>Remover foto</button></div>
+  <div id="maqFotoPrev" style="margin-top:8px"></div>
+  <div id="maqHist" style="margin-top:12px"></div>
+  <div class="actions"><button class="btn danger" type="button" id="maqDel">Excluir</button><span style="flex:1"></span><button class="btn line" type="button" data-close>Cancelar</button><button class="btn dark" type="button" id="maqSave">Salvar máquina</button></div>
+</div></div>
 <div class="modal" id="mBem"><div class="sheet" style="max-width:520px">
   <h3 id="bemT">Novo bem</h3>
   <div class="grid" style="margin-top:10px">
@@ -1146,10 +1196,11 @@ body.func .adm{display:none!important}
     <label class="f wide">Cliente<input type="text" id="agNome" list="cliNames" autocomplete="off" placeholder="Digite o nome"></label>
     <label class="f">WhatsApp<input type="tel" id="agTel"></label>
     <label class="f">Serviço<select id="agSvc"></select></label>
+    <div class="wide maqchips" id="agLocs"></div>
     <label class="f wide">Endereço<input type="text" id="agEnd"></label>
     <label class="f">Data<input type="date" id="agData"></label>
     <label class="f">Horário<input type="time" id="agHora"></label>
-    <label class="f">Duração<select id="agDur"><option value="">Escolha…</option><option value="30">30 min</option><option value="60">1h</option><option value="90">1h30</option><option value="120">2h</option><option value="150">2h30</option><option value="180">3h</option><option value="240">4h</option><option value="300">5h</option><option value="360">6h</option><option value="dia">Dia todo</option></select></label>
+    <label class="f">Duração<select id="agDur"><option value="">Escolha…</option><option value="30">30 min</option><option value="60">1h</option><option value="90">1h30</option><option value="120">2h</option><option value="150">2h30</option><option value="180">3h</option><option value="240">4h</option><option value="300">5h</option><option value="360">6h</option><option value="420">7h</option><option value="480">8h</option><option value="dia">Dia todo</option></select></label>
     <div class="f wide agdi" id="agDayInfo"></div>
     <label class="f wide">Observação<input type="text" id="agObs" placeholder="Ex.: 2 aparelhos, portão azul"></label>
   </div>
@@ -1330,6 +1381,7 @@ const CHECKLISTS={
 };
 const LEGACY_CHECKS=["Limpeza dos filtros de ar","Higienização da evaporadora (serpentina e turbina)","Limpeza da condensadora (unidade externa)","Limpeza da bandeja e teste do dreno","Aplicação de bactericida / antifúngico","Verificação da pressão do gás refrigerante","Teste de vazamentos nas conexões","Medição de tensão e corrente","Verificação de conexões e cabos elétricos","Isolamento térmico das tubulações","Fixação de suportes e unidades","Teste do controle remoto e funções","Teste de funcionamento final (refrigeração)","Local limpo e organizado após o serviço"];
 const TIPOS=["Split Hi-Wall","Split Inverter","Piso-teto","Cassete","Multi-split","Janela","Portátil","Outro"];
+const GASES=["","R-410A","R-32","R-22","R-134a","R-407C","Outro"];
 const BTUS=["","7.000","9.000","12.000","18.000","22.000","24.000","30.000","36.000","48.000","58.000","60.000"];
 const CLI_KEYS=["cliNome","cliDoc","cliTel","cliEmail","cliEnd","cliBairro","cliCidade","cliUf","cliCep","cliAnt","cliRef"];
 const OBS_ORC="Orçamento válido por 30 dias a partir da data de emissão. Após esse prazo, valores e disponibilidade de peças podem mudar.";
@@ -3001,11 +3053,28 @@ function FormCtl(type){
     '<label class="f">Marca<input type="text" data-e="marca" placeholder="Ex.: LG, Samsung, Midea"></label>'+
     '<label class="f">Capacidade (BTU/h)<select data-e="btus">'+BTUS.map(b=>'<option value="'+b+'">'+(b||"—")+"</option>").join("")+'</select></label>'+
     '<label class="f">Modelo / Nº de série<input type="text" data-e="modelo"></label>'+
-    '<label class="f">Ambiente<input type="text" data-e="amb" placeholder="Ex.: Quarto casal, Sala"></label></div>';
+    '<label class="f">Ambiente<input type="text" data-e="amb" placeholder="Ex.: Quarto casal, Sala"></label>'+
+    '<label class="f">Gás<select data-e="gas">'+GASES.map(g=>'<option value="'+g+'">'+(g||"—")+"</option>").join("")+'</select></label><input type="hidden" data-e="mid"></div>';
     el.querySelectorAll("[data-e]").forEach(i=>{if(d[i.dataset.e]!=null)i.value=d[i.dataset.e];if(i.tagName==="SELECT"&&i.selectedIndex<0)i.selectedIndex=0});
     el.querySelector(".rm").onclick=()=>{if(qq(".equip").length<=1){el.querySelectorAll("input").forEach(i=>i.value="");el.querySelectorAll("select").forEach(s=>s.selectedIndex=0)}else el.remove();numberEq();saveDraft()};
     q(".eqList").appendChild(el);numberEq()}
-  function numberEq(){qq(".equip").forEach((e,i)=>{e.querySelector(".eqn").textContent=i+1})}
+  function numberEq(){qq(".equip").forEach((e,i)=>{e.querySelector(".eqn").textContent=i+1});try{maqChips()}catch(_){}}
+  function curLoc(){return((q('[data-k=locId]')||{}).value)||"p"}
+  function locChips(){const box=q(".locchips");if(!box)return;const c=clients.find(x=>x.key===norm(nameIn.value));const L=c?cliLocais(c):[],cur=curLoc();
+    const h=!c?"":'<span class="lbl">Local:</span>'+L.map(l=>'<button type="button" data-loc="'+l.id+'" class="'+(l.id===cur?"on":"")+'">📍 '+esc(l.nome)+"</button>").join("")+'<button type="button" class="new" data-locnew="1">+ Novo local</button>';
+    if(box._h!==h){box._h=h;box.innerHTML=h}}
+  function pickLoc(l){if(!l)return;setField("cliEnd",l.end||"");setField("cliBairro",l.bairro||"");setField("cliCidade",l.cidade||"");setField("cliUf",l.uf||"");setField("cliCep",l.cep||"");setField("locId",l.id==="p"?"":l.id);setField("locNome",l.id==="p"?"":l.nome);locChips();maqChips();saveDraft()}
+  q(".locchips").addEventListener("click",e=>{const c=clients.find(x=>x.key===norm(nameIn.value));if(!c)return;
+    if(e.target.closest("[data-locnew]")){openLoc(c.key,null,l=>pickLoc(l));return}const b=e.target.closest("[data-loc]");if(b)pickLoc(cliLocais(c).find(l=>l.id===b.dataset.loc))});
+  function maqChips(){const box=q(".maqchips:not(.locchips)");if(!box)return;const c=clients.find(x=>x.key===norm(nameIn.value));const lc=curLoc(),multi=c&&cliLocais(c).length>1;const L=c&&Array.isArray(c.maqs)?c.maqs.filter(m=>!multi||(m.loc||"p")===lc):[];
+    const used=new Set(rawEq().map(e=>e.mid).filter(Boolean));
+    const h=!L.length?"":'<span class="lbl">Máquinas de '+esc(first(c.cliNome))+':</span>'+L.map(m=>'<button type="button" data-maq="'+m.id+'" class="'+(used.has(m.id)?"on":"")+'">❄️ '+esc(maqNome(m))+(m.btus?" · "+esc(m.btus):"")+"</button>").join("")+'<button type="button" class="new" data-maqnew="1">+ Máquina nova</button>';if(box._h!==h){box._h=h;box.innerHTML=h}}
+  q(".maqchips:not(.locchips)").addEventListener("click",e=>{const nb=e.target.closest("[data-maqnew]");if(nb){addEquip();saveDraft();const r=qq(".equip");r[r.length-1].scrollIntoView({behavior:"smooth",block:"center"});return}
+    const b=e.target.closest("[data-maq]");if(!b)return;const c=clients.find(x=>x.key===norm(nameIn.value));const m=c&&(c.maqs||[]).find(x=>x.id===b.dataset.maq);if(!m)return;
+    if(rawEq().some(x=>x.mid===m.id)){toast(maqNome(m)+" já está nesta "+(isOS?"OS":"proposta"));return}
+    const d={tipo:m.tipo,marca:m.marca,btus:m.btus,modelo:m.modelo||m.serie||"",amb:m.amb||m.nome||"",gas:m.gas||"",mid:m.id};
+    const rows=qq(".equip"),emp=rows.find(r=>[...r.querySelectorAll("[data-e]")].every(i=>i.tagName==="SELECT"||!i.value));
+    if(emp){emp.querySelectorAll("[data-e]").forEach(i=>{if(d[i.dataset.e]!=null)i.value=d[i.dataset.e];if(i.tagName==="SELECT"&&i.selectedIndex<0)i.selectedIndex=0});maqChips()}else addEquip(d);saveDraft();toast("❄️ "+maqNome(m)+" adicionada")});
   function rawEq(){return qq(".equip").map(e=>{const o={};e.querySelectorAll("[data-e]").forEach(i=>o[i.dataset.e]=i.value);return o})}
   function getEquips(){return rawEq().map(o=>{Object.keys(o).forEach(k=>o[k]=String(o[k]).trim());return o}).filter(o=>o.marca||o.btus||o.modelo||o.amb)}
   q(".addEq").onclick=()=>{addEquip();saveDraft()};
@@ -3038,10 +3107,10 @@ function FormCtl(type){
 
   /* client autocomplete */
   const nameIn=q('[data-k="cliNome"]'),cliSug=q(".cliSug"),note=q(".matchnote");
-  function clientMatch(){const k=norm(nameIn.value);const c=k&&clients.find(c=>c.key===k);
+  function clientMatch(){const k=norm(nameIn.value);const c=k&&clients.find(c=>c.key===k);try{locChips();maqChips()}catch(_){}
     note.textContent=c?"✓ Cliente já cadastrado: "+(isOS?"esta OS":"este orçamento")+" vai para a ficha dele(a)":(k?"Cliente novo: entra no cadastro quando você gerar o PDF":"");
     note.style.color=c?"var(--ok)":"var(--muted)";const ip=q('[data-k=indPor]');if(c&&ip&&!ip.value&&c.grupo&&grupoBy(c.grupo)){igOpts(ip);ip.value=c.grupo;recalc()}}
-  function fillClient(c){CLI_KEYS.forEach(k=>setField(k,c[k]||""));if(c.grupo&&grupoBy(c.grupo)){igOpts(q('[data-k=indPor]'));setField("indPor",c.grupo)}recalc();if(isOS&&!c.cliAnt)setField("cliAnt","Sim");cliSug.classList.remove("open");clientMatch();saveDraft()}
+  function fillClient(c){CLI_KEYS.forEach(k=>setField(k,c[k]||""));setField("locId","");setField("locNome","");if(c.grupo&&grupoBy(c.grupo)){igOpts(q('[data-k=indPor]'));setField("indPor",c.grupo)}recalc();if(isOS&&!c.cliAnt)setField("cliAnt","Sim");cliSug.classList.remove("open");clientMatch();saveDraft()}
   function showCliSug(){const n=norm(nameIn.value);if(!n){cliSug.classList.remove("open");return}
     const list=clients.filter(c=>c.key.includes(n)&&c.key!==n).slice(0,6);if(!list.length){cliSug.classList.remove("open");return}
     cliSug.innerHTML="";list.forEach(c=>{const b=document.createElement("button");b.type="button";b.innerHTML=esc(c.cliNome)+"<span>"+esc([c.cliTel,c.cliCidade].filter(Boolean).join(" · ")||"Cliente cadastrado")+"</span>";
@@ -3116,7 +3185,7 @@ function FormCtl(type){
     refOrc:st.refOrc,refOrcId:st.refOrcId,docId:st.docId,assinadoEm:st.assinadoEm,criadoEm:st.criadoEm}}
 
   async function record(D){
-    const key=norm(D.f.cliNome);const cRec=await upsertClient(D.f);
+    const key=norm(D.f.cliNome);const cRec=await upsertClient(D.f.locId&&D.f.locId!=="p"?Object.assign({},D.f,{cliEnd:"",cliBairro:"",cliCidade:"",cliUf:"",cliCep:""}):D.f);try{await maqFromEq(cRec,D.eq,D.f.locId||"p");const rows=qq(".equip").filter(r=>{const o={};r.querySelectorAll("[data-e]").forEach(i=>o[i.dataset.e]=String(i.value).trim());return o.marca||o.btus||o.modelo||o.amb});rows.forEach((r,i)=>{const e=(D.eq||[])[i],h=r.querySelector("[data-e=mid]");if(e&&e.mid&&h)h.value=e.mid});maqChips()}catch(e){console.warn(e)}
     const id=st.docId||uid();const ex=docs.find(x=>x.id===id);
     const total=r2(D.mats.reduce((s,m)=>s+m.sub,0)+parseMoney(D.f.valor)-parseMoney(D.f.descVal)-parseMoney(D.f.credUsado));
     const cl0=clients.find(c=>c.key===key);const prevOS=cl0?docs.filter(d=>d.cli===key&&osDone(d)&&d.id!==(st.docId||"")).length:0;
@@ -3263,7 +3332,7 @@ async function renderPDF(D){
 
   d.section("Cliente");
   const cli=[["Nome / Razão social",f.cliNome,2],["CPF / CNPJ",f.cliDoc],["WhatsApp / Celular",f.cliTel],["E-mail",f.cliEmail,2],
-    ["Endereço",[f.cliEnd,f.cliBairro].filter(Boolean).join(" – "),2],["Cidade / UF",[f.cliCidade,(f.cliUf||"").toUpperCase()].filter(Boolean).join(" / ")],["CEP",f.cliCep]];
+    ["Endereço"+(f.locId&&f.locNome?" · "+f.locNome:""),[f.cliEnd,f.cliBairro].filter(Boolean).join(" – "),2],["Cidade / UF",[f.cliCidade,(f.cliUf||"").toUpperCase()].filter(Boolean).join(" / ")],["CEP",f.cliCep]];
   if(isOS){cli.push(["Já é cliente?",f.cliAnt],["Técnico",f.tecnico]);if(D.contrato)cli.push(["Contrato de manutenção",D.contrato]);if(D.refOrc)cli.push(["Orçamento de origem","Nº "+pad(D.refOrc,4)])}
   else cli.push(["Data do orçamento",br(f.data)],["Técnico",f.tecnico]);
   d.fields(cli,3);
@@ -3555,7 +3624,7 @@ function renderDetail(){
   '<button class="btn line small" data-act="agendar">📅 Agendar</button><button class="btn line small" data-act="edit">Editar dados</button></div></section>'+
   garBanner(s)+agCliBox(c)+
   '<div class="stats"><div>Ordens de serviço<b>'+s.os.length+'</b></div><div>Orçamentos<b>'+s.orc.length+'</b></div><div>Total em OS<b>R$ '+fmt(fat)+"</b></div></div>"+
-  uniBox(c)+
+  locBox(c)+maqBox(c)+uniBox(c)+
   '<div class="filt">'+[["all","Todos ("+s.ds.length+")"],["orc","Orçamentos ("+s.orc.length+")"],["os","Ordens de serviço ("+s.os.length+")"]].concat(s.mp.length?[["mp","Preventivas ("+s.mp.length+")"]]:[]).map(([k,l])=>'<button class="chip" type="button" data-filt="'+k+'" aria-pressed="'+(docFilter===k)+'">'+l+"</button>").join("")+"</div>"+
   (()=>{const card=d=>{const P=d.payload||{},f=P.f||{};
       if(d.type==="mp"){const g=P.geral;return'<div class="doc mp"><div class="dh"><span class="pill mp">PREVENTIVA</span><span class="dt">'+esc(f.eqId||"Equipamento")+'</span><span class="dd">'+br(d.data)+"</span>"+(g?'<span class="pill '+ST[g][1]+'">'+ST[g][0]+"</span>":"")+'</div><div class="ds">'+esc([f.tipo,f.btus?f.btus+" BTU/h":"",f.gas,f.marca].filter(Boolean).join(" · "))+'</div><div class="da">'+
@@ -3594,6 +3663,10 @@ $("#cliDetail").addEventListener("click",async e=>{
     if(await ctl[t].newDoc(true,{f:pf}))showTab(t);return}
   if(act==="delCli"){const n=stats(c.key).ds.length;if(!(await ask("Excluir "+c.cliNome+"?",n?"O cadastro e os "+n+" documento(s) desta ficha serão apagados deste aparelho.":"O cadastro será apagado deste aparelho.","Excluir")))return;
     for(const x of stats(c.key).ds)await DB.del("docs",x.id);await DB.del("clients",c.key);cliView=null;await refresh();toast("Cliente excluído");return}
+  if(act==="locNew")return openLoc(c.key,null);
+  if(act==="locOpen")return openLoc(c.key,b.dataset.lid);
+  if(act==="maqNew")return openMaq(c.key,null);
+  if(act==="maqOpen")return openMaq(c.key,b.dataset.mid);
   if(act==="uniNew")return uniOpen(c.key,b.dataset.tipo,null);
   if(act==="uniOpen")return uniOpen(c.key,b.dataset.tipo,b.dataset.uni);
   if(act==="uniUndo")return uniUndo(b.dataset.uni);
@@ -4025,7 +4098,8 @@ function agItem(a,late){const t=today(),tom=a.data===addDays(t,1);const tel=waNu
   const pill=a.status==="feito"?'<span class="pill ok">✓ Feito'+(a.osNum?" · OS "+pad(a.osNum,4):"")+"</span>":a.status==="confirmado"?'<span class="pill ok">Confirmado</span>':a.status==="cancelado"?'<span class="pill na">Cancelado</span>':late?'<span class="pill bad">Atrasado</span>':tom?'<span class="pill warn">Confirmar hoje</span>':'<span class="pill na">Agendado</span>';
   const act=agActive(a);
   return'<div class="agi'+(a.status==="feito"?" done":"")+(late?" late":"")+(a.contratoId?" ct":"")+'"><div class="agt">'+(a.hora||"--:--")+(a.hora?'<small style="display:block;font-size:12px;color:var(--muted);font-weight:600">'+(Number(a.dur)>0?"até "+mh(hm(a.hora)+Number(a.dur)):"duração ?")+"</small>":"")+'</div><div class="agm"><b>'+esc(a.cliNome)+'</b><span>'+esc(a.svc||"Serviço")+(a.contratoId?" · contrato":"")+'</span>'+(a.orcId?(()=>{const o=docs.find(x=>x.id===a.orcId);return'<span style="color:var(--blue);font-weight:600">📝 Orçamento Nº '+pad(a.orcNum,4)+(o?" · R$ "+fmt(o.total):"")+"</span>"})():"")+
-    (a.end?'<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a.end)+'">📍 '+esc(a.end)+"</a>":"")+(a.obs?"<span>"+esc(a.obs)+"</span>":"")+'<div class="pills" style="justify-content:flex-start;margin-top:6px">'+pill+'</div></div><div class="aga">'+
+    (a.end?'<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a.end)+'">📍 '+(a.locNome?"<b>"+esc(a.locNome)+"</b> · ":"")+esc(a.end)+"</a>":"")+
+    (a.contato?"<span>👤 Falar com "+esc(a.contato)+(a.ctel?' · <a href="tel:'+esc(a.ctel)+'">'+esc(a.ctel)+"</a>":"")+"</span>":"")+(a.locObs?"<span>ℹ️ "+esc(a.locObs)+"</span>":"")+(a.obs?"<span>"+esc(a.obs)+"</span>":"")+'<div class="pills" style="justify-content:flex-start;margin-top:6px">'+pill+'</div></div><div class="aga">'+
     (a.end&&act?'<a class="btn primary small" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(a.end)+'">🧭 Ir (Maps)</a><a class="btn line small" target="_blank" rel="noopener" href="https://waze.com/ul?navigate=yes&q='+encodeURIComponent(a.end)+'">Waze</a>':"")+
     (act&&tel&&a.status!=="confirmado"?'<button class="btn '+(tom?"wa":"line")+' small" type="button" data-act="agconf" data-agid="'+a.id+'">📲 Confirmar</button>':"")+
     (act?'<button class="btn dark small" type="button" data-act="agos" data-agid="'+a.id+'">🔧 Abrir OS</button><button class="btn line small" type="button" data-act="agedit" data-agid="'+a.id+'">✎</button>'+(a.contratoId&&!a.orcId?'<button class="btn line small" type="button" data-act="agorc" data-agid="'+a.id+'">📝 Fazer orçamento</button>':"")+(a.contratoId?'<button class="btn danger small" type="button" data-act="agcanc" data-agid="'+a.id+'" aria-label="Cancelar visita">✕</button>':""):"")+
@@ -4049,13 +4123,22 @@ function openAg(a,pref){agEdit=a||null;pref=pref||{};agPref=pref;cliNamesDL();$(
   $("#agSvc").innerHTML=SERVICES.map(s=>"<option>"+s+"</option>").join("");
   const v=a||pref;$("#agNome").value=v.cliNome||"";$("#agTel").value=v.cliTel||"";$("#agEnd").value=v.end||"";$("#agData").value=v.data||addDays(today(),1);$("#agHora").value=v.hora||"09:00";$("#agSvc").value=v.svc||"Limpeza / Higienização";$("#agObs").value=v.obs||"";
   const dv=a?(Number(a.dur)>0?String(a.dur):""):(pref.dur?String(pref.dur):"");const sel=$("#agDur");if(dv&&![...sel.options].some(o=>o.value===dv)){const o=document.createElement("option");o.value=dv;o.textContent=durTxt(Number(dv));sel.appendChild(o)}sel.value=dv;
+  {const c=clients.find(x=>x.key===norm(v.cliNome||""));agLoc=v.locId&&c?cliLocais(c).find(l=>l.id===v.locId)||null:null}agLocChips();
   agDayInfo();openM("#mAg")}
-$("#agNome").addEventListener("change",()=>{const c=clients.find(x=>x.key===norm($("#agNome").value));if(c){$("#agNome").value=c.cliNome;if(!$("#agTel").value)$("#agTel").value=c.cliTel||"";if(!$("#agEnd").value)$("#agEnd").value=[c.cliEnd,c.cliBairro,c.cliCidade].filter(Boolean).join(", ")}});
+let agLoc=null;
+function agLocChips(){const box=$("#agLocs");const c=clients.find(x=>x.key===norm($("#agNome").value));const L=c?cliLocais(c):[];
+  const h=!c||L.length<2&&!agLoc?(c?'<span class="lbl">Local:</span><button type="button" class="on" data-agloc="p">📍 '+esc(L[0].nome)+'</button><button type="button" class="new" data-agloc="+">+ Novo local</button>':""):'<span class="lbl">Local:</span>'+L.map(l=>'<button type="button" data-agloc="'+l.id+'" class="'+((agLoc?agLoc.id:"p")===l.id?"on":"")+'">📍 '+esc(l.nome)+"</button>").join("")+'<button type="button" class="new" data-agloc="+">+ Novo local</button>';
+  box.innerHTML=h;const l=agLoc&&L.find(x=>x.id===agLoc.id);const inf=l&&(l.contato||l.obs)?'<p class="hint" style="margin:4px 0 0;width:100%">'+(l.contato?"👤 "+esc(l.contato)+(l.ctel?" · "+esc(l.ctel):""):"")+(l.obs?(l.contato?" · ":"")+"ℹ️ "+esc(l.obs):"")+"</p>":"";if(inf)box.insertAdjacentHTML("beforeend",inf)}
+function agPickLoc(l){agLoc=l;$("#agEnd").value=[l.end,l.bairro,l.cidade].filter(Boolean).join(", ");agLocChips()}
+$("#agLocs").addEventListener("click",e=>{const b=e.target.closest("[data-agloc]");if(!b)return;const c=clients.find(x=>x.key===norm($("#agNome").value));if(!c)return;
+  if(b.dataset.agloc==="+"){openLoc(c.key,null,l=>agPickLoc(l));return}const l=cliLocais(c).find(x=>x.id===b.dataset.agloc);if(l)agPickLoc(l)});
+$("#agNome").addEventListener("change",()=>{agLoc=null;setTimeout(agLocChips,0);const c=clients.find(x=>x.key===norm($("#agNome").value));if(c){$("#agNome").value=c.cliNome;if(!$("#agTel").value)$("#agTel").value=c.cliTel||"";if(!$("#agEnd").value)$("#agEnd").value=[c.cliEnd,c.cliBairro,c.cliCidade].filter(Boolean).join(", ")}});
 $("#agNew").onclick=()=>openAg(null);
 $("#agSave").onclick=async()=>{const nome=$("#agNome").value.trim(),data=$("#agData").value;if(!nome){toast("Coloque o nome do cliente");return}if(!data){toast("Escolha a data");return}
   const dsel=$("#agDur").value;if(!dsel){toast("Escolha a duração do serviço");$("#agDur").focus();return}
   if(dsel==="dia"){const w=winOf(data);$("#agHora").value=mh(w?w[0]:480)}const durV=dsel==="dia"?(()=>{const w=winOf(data);return w?w[1]-w[0]:480})():Number(dsel);
-  const old=agEdit;const a=Object.assign({},old||{id:uid(),status:"agendado",criadoEm:Date.now()},{cliNome:nome,cli:norm(nome),cliTel:$("#agTel").value.trim(),end:$("#agEnd").value.trim(),data,hora:$("#agHora").value,dur:durV,svc:$("#agSvc").value,obs:$("#agObs").value.trim(),atualizadoEm:Date.now()});
+  const old=agEdit;const a=Object.assign({},old||{id:uid(),status:"agendado",criadoEm:Date.now()},{cliNome:nome,cli:norm(nome),cliTel:$("#agTel").value.trim(),end:$("#agEnd").value.trim(),data,hora:$("#agHora").value,dur:durV,svc:$("#agSvc").value,obs:$("#agObs").value.trim(),atualizadoEm:Date.now(),
+    locId:agLoc&&agLoc.id!=="p"?agLoc.id:"",locNome:agLoc&&agLoc.id!=="p"?agLoc.nome:"",contato:agLoc?agLoc.contato||"":"",ctel:agLoc?agLoc.ctel||"":"",locObs:agLoc?agLoc.obs||"":""});
   if(!old||old.data!==data||old.hora!==a.hora||agDur(old)!==durV){const pr=agProblems(data,a.hora,durV,a.id);
     if(pr.length&&!(await ask("Atenção com esse horário",pr.join("\n")+"\n\nMarcar mesmo assim?","Marcar mesmo assim","Voltar")))return}
   if(old&&old.status==="confirmado"&&(old.data!==a.data||old.hora!==a.hora))a.status="agendado";
@@ -4077,6 +4160,7 @@ async function agAction(act,a){
   if(act==="agreat"){a.status="agendado";a.atualizadoEm=Date.now();await DB.put("agenda",a);agenda=await DB.all("agenda");renderAgenda();return}
   if(act==="agos"&&a.orcId){const o=docs.find(x=>x.id===a.orcId);if(o){if(o.osNum&&a.osId){toast("Esse orçamento já virou a OS Nº "+pad(o.osNum,4));return}return convertToOS(o,a)}}
   if(act==="agos"){const c=clients.find(x=>x.key===a.cli)||{};const f={};CLI_KEYS.forEach(k=>{if(c[k])f[k]=c[k]});f.cliNome=c.cliNome||a.cliNome;if(a.cliTel)f.cliTel=a.cliTel;if(a.end&&!f.cliEnd)f.cliEnd=a.end;if(c.key)f.cliAnt="Sim";if(a.hora)f.hIni=a.hora;if(a.data&&a.data>today())f.data=a.data;
+    if(a.locId&&c.key){const l=cliLocais(c).find(x=>x.id===a.locId);if(l){f.cliEnd=l.end||"";f.cliBairro=l.bairro||"";f.cliCidade=l.cidade||"";f.cliUf=l.uf||"";f.cliCep=l.cep||"";f.locId=l.id;f.locNome=l.nome}}
     const ct=a.contratoId&&contratos.find(x=>x.id===a.contratoId);const cv=ct?ct.valor:a.ctValor,cn=ct?ct.nome:a.ctNome;if(cv)f.valor=fmt(cv);
     if(await ctl.os.newDoc(true,{f,svc:a.svc?[a.svc]:[],refAg:a.id,contrato:a.contratoId?(cn||"Contrato"):null}))showTab("os");return}}
 $("#agList").addEventListener("click",e=>{const b=e.target.closest("[data-agid]");if(!b)return;const a=agenda.find(x=>x.id===b.dataset.agid);if(a)agAction(b.dataset.act,a)});
@@ -4126,6 +4210,112 @@ $("#ctDel").onclick=async()=>{if(!ctEdit)return;if(!(await ask("Excluir o contra
   await limparVisitas(ctEdit,[]);await DB.del("contratos",ctEdit.id);contratos=await DB.all("contratos");closeM($("#mCt"));await refresh();if(tab==="ag")renderAgenda();if(tab==="fin")renderFin();toast("Contrato excluído")};
 
 /* garantias */
+/* ---------- locais do cliente ---------- */
+function cliLocais(c){if(!c)return[];const P=c.locPrin||{};return[{id:"p",nome:P.nome||"Principal",end:c.cliEnd||"",bairro:c.cliBairro||"",cidade:c.cliCidade||"",uf:c.cliUf||"",cep:c.cliCep||"",contato:P.contato||"",ctel:P.ctel||"",obs:P.obs||""}].concat(Array.isArray(c.locais)?c.locais:[])}
+function locEndTxt(l){return[l.end,l.bairro,[l.cidade,(l.uf||"").toUpperCase()].filter(Boolean).join("/")].filter(Boolean).join(" – ")}
+function locDocs(c,id){return docs.filter(d=>d.cli===c.key&&d.payload&&(((d.payload.f||{}).locId||"p")===id)).sort((a,b)=>(b.data||"").localeCompare(a.data||""))}
+function locBox(c){const L=cliLocais(c);if(L.length<2&&!c.locPrin)return'<div style="margin:0 0 6px"><button class="btn ghost small" type="button" data-act="locNew">📍 + Outro endereço</button></div>';
+  return'<details class="mcat" style="margin:4px 0 8px"><summary><span class="mcn">📍 Locais ('+L.length+')</span><span class="mcc"></span></summary><div class="mcbody">'+
+    L.map(l=>'<div class="nrow maqrow" data-act="locOpen" data-lid="'+l.id+'"><div class="nic">📍</div><div class="ni"><b>'+esc(l.nome)+"</b><span>"+esc(locEndTxt(l)||"sem endereço")+"</span>"+(l.contato?"<span>👤 "+esc(l.contato)+(l.ctel?" · "+esc(l.ctel):"")+"</span>":"")+(l.obs?"<span>ℹ️ "+esc(l.obs)+"</span>":"")+'</div><div class="na"><span class="pill na">'+(c.maqs||[]).filter(m=>(m.loc||"p")===l.id).length+" máq.</span></div></div>").join("")+
+    '<button class="btn ghost small" type="button" data-act="locNew" style="margin-top:8px">+ Novo local</button></div></details>'}
+let locEd=null,locCb=null;
+function openLoc(key,lid,cb){const c=clients.find(x=>x.key===key);if(!c)return;const l=lid?cliLocais(c).find(x=>x.id===lid):null;locEd={key,lid:l?l.id:null};locCb=cb||null;
+  $("#locT").textContent=l?"📍 "+l.nome:"Novo local";$("#locCli").textContent="Cliente: "+c.cliNome;const v=l||{};
+  [["locNome","nome"],["locEnd","end"],["locBairro","bairro"],["locCidade","cidade"],["locUf","uf"],["locCep","cep"],["locContato","contato"],["locCtel","ctel"],["locObs","obs"]].forEach(([i,k])=>$("#"+i).value=v[k]||"");
+  if(!l)$("#locCidade").value=c.cliCidade||"";if(!l)$("#locUf").value=c.cliUf||"";
+  $("#locDel").hidden=!l||l.id==="p";
+  if(l){const H=locDocs(c,l.id);$("#locHist").innerHTML='<b style="color:var(--navy)">📋 Serviços neste local</b>'+(H.length?H.map(d=>'<div class="nrow"><div class="nic">'+(d.type==="os"?"🔧":d.type==="mp"?"🩺":"📝")+'</div><div class="ni"><b>'+(d.type==="os"?"OS Nº "+pad(d.num,4):d.type==="mp"?"Preventiva":"Orçamento Nº "+pad(d.num,4))+" · "+br(d.data)+"</b><span>"+esc((d.svc||[]).join(", "))+'</span></div><div class="na"><button class="btn ghost small" type="button" data-lhpdf="'+d.id+'">📄 PDF</button></div></div>').join(""):'<p class="hint" style="margin:4px 0">Nenhum serviço registrado neste local ainda.</p>')}
+  else $("#locHist").innerHTML="";openM("#mLoc")}
+$("#locHist").addEventListener("click",async e=>{const b=e.target.closest("[data-lhpdf]");if(!b)return;const d=docs.find(x=>x.id===b.dataset.lhpdf);if(!d)return;b.disabled=true;try{closeM($("#mLoc"));if(d.type==="mp")await showMpPdf(d);else await showDocPdf(d,null)}catch(err){console.error(err);toast("Erro ao gerar o PDF")}finally{b.disabled=false}});
+$("#locSave").onclick=async()=>{if(!locEd)return;const c=clients.find(x=>x.key===locEd.key);if(!c)return;const g=i=>$("#"+i).value.trim();
+  const v={nome:g("locNome"),end:g("locEnd"),bairro:g("locBairro"),cidade:g("locCidade"),uf:g("locUf").toUpperCase(),cep:g("locCep"),contato:g("locContato"),ctel:g("locCtel"),obs:g("locObs")};
+  if(!v.nome){toast("Dê um nome para o local (ex.: Loja Centro)");$("#locNome").focus();return}if(!v.end){toast("Coloque o endereço");$("#locEnd").focus();return}
+  let saved;if(locEd.lid==="p"){c.cliEnd=v.end;c.cliBairro=v.bairro;c.cliCidade=v.cidade;c.cliUf=v.uf;c.cliCep=v.cep;c.locPrin={nome:v.nome,contato:v.contato,ctel:v.ctel,obs:v.obs};saved=cliLocais(c)[0]}
+  else{const L=Array.isArray(c.locais)?c.locais:[];if(locEd.lid){const l=L.find(x=>x.id===locEd.lid);Object.assign(l,v);saved=l}else{if(cliLocais(c).some(l=>norm(l.nome)===norm(v.nome))&&!(await ask("Local repetido?","Já existe um local chamado "+v.nome+". Cadastrar mesmo assim?","Cadastrar mesmo assim","Voltar")))return;saved=Object.assign({id:"l"+uid()},v);L.push(saved)}c.locais=L;
+    if(!c.locPrin)c.locPrin={nome:"Principal"}}
+  await cliSave(c);closeM($("#mLoc"));renderClientes();toast("Local salvo");const cb=locCb;locCb=null;if(cb)cb(saved)};
+$("#locDel").onclick=async()=>{if(!locEd||!locEd.lid||locEd.lid==="p")return;const c=clients.find(x=>x.key===locEd.key);const l=c&&(c.locais||[]).find(x=>x.id===locEd.lid);if(!l)return;
+  const nm=(c.maqs||[]).filter(m=>m.loc===l.id).length;if(!(await ask("Excluir o local "+l.nome+"?","Ele sai da ficha de "+c.cliNome+"."+(nm?" As "+nm+" máquina(s) dele passam para o local Principal.":"")+" Os serviços antigos continuam guardados.","Excluir")))return;
+  c.locais=c.locais.filter(x=>x.id!==l.id);(c.maqs||[]).forEach(m=>{if(m.loc===l.id)m.loc="p"});await cliSave(c);closeM($("#mLoc"));renderClientes();toast("Local excluído")};
+/* ---------- máquinas do cliente ---------- */
+function maqNome(m){return m.nome||m.amb||m.tipo||"Ar-condicionado"}
+function maqDesc(m){return[m.tipo,m.marca,m.btus?m.btus+" BTU":"",m.gas,m.amb&&m.amb!==m.nome?m.amb:""].filter(Boolean).join(" · ")}
+function maqSig(x){return[norm(x.tipo||""),norm(x.marca||""),String(x.btus||""),norm(x.amb||x.nome||"")].join("|")}
+function maqHist(c,m){return docs.filter(d=>d.cli===c.key&&d.payload&&(d.type==="mp"?(()=>{const f=d.payload.f||{};return f.mid===m.id||(!f.mid&&norm(f.eqId||"")===norm(m.nome||""))})():(d.payload.eq||[]).some(e=>e.mid===m.id||(!e.mid&&m.sig0&&maqSig(e)===m.sig0)))).sort((a,b)=>(b.data||"").localeCompare(a.data||""))}
+function maqInfo(c,m){const H=maqHist(c,m).filter(d=>d.type!=="orc"),last=H[0]||null;if(!last)return{H,last:null,prox:null,venc:false};
+  const lp=last.type==="os"&&last.payload.f&&last.payload.f.proxManut;const prox=lp||addMonths(last.data||today(),Number(cfg.meses||6));return{H,last,prox,venc:prox<today()}}
+function maqBox(c){const L=Array.isArray(c.maqs)?c.maqs:[];const inf=L.map(m=>({m,i:maqInfo(c,m)})),nv=inf.filter(x=>x.i.venc).length;
+  return'<details class="mcat" style="margin:4px 0 12px"'+(nv?" open":"")+'><summary><span class="mcn">❄️ Máquinas'+(L.length?" ("+L.length+")":"")+'</span><span class="mcc">'+(nv?'<span class="pill venc">'+nv+" com manutenção vencida</span>":L.length?"":"nenhuma ainda")+'</span></summary><div class="mcbody">'+
+    (()=>{const LL=cliLocais(c),multi=LL.length>1;const row=({m,i})=>'<div class="nrow maqrow" data-act="maqOpen" data-mid="'+m.id+'"><div class="nic">❄️</div><div class="ni"><b>'+esc(maqNome(m))+"</b><span>"+esc(maqDesc(m)||"sem detalhes")+"</span><span>"+(i.last?"Último serviço: "+br(i.last.data)+" · ":"")+(i.prox?(i.venc?'<b style="color:#B42318">manutenção venceu em '+br(i.prox)+"</b>":"próxima manutenção: "+br(i.prox)):"sem serviço registrado")+'</span></div><div class="na">'+(i.venc?'<span class="pill venc">Vencida</span>':i.last?'<span class="pill emdia">Em dia</span>':"")+"</div></div>";
+      return multi?LL.map(l=>{const g=inf.filter(x=>(x.m.loc||"p")===l.id);return g.length?'<div class="agday" style="margin:10px 0 4px;font-size:14px">📍 '+esc(l.nome)+"</div>"+g.map(row).join(""):""}).join("")+inf.filter(x=>!LL.some(l=>l.id===(x.m.loc||"p"))).map(row).join(""):inf.map(row).join("")})()+
+    '<button class="btn ghost small" type="button" data-act="maqNew" style="margin-top:8px">+ Nova máquina</button></div></details>'}
+let maqEd=null,maqFoto=null;const maqFotoCache={};
+$("#maqTipo").innerHTML=TIPOS.map(t=>"<option>"+t+"</option>").join("");$("#maqBtus").innerHTML=BTUS.map(b=>'<option value="'+b+'">'+(b||"—")+"</option>").join("");$("#maqGas").innerHTML=GASES.map(g=>'<option value="'+g+'">'+(g||"—")+"</option>").join("");
+async function maqFotoShow(){const p=$("#maqFotoPrev");$("#maqFotoDel").hidden=!maqFoto;if(!maqFoto){p.innerHTML="";return}let src=maqFoto;
+  if(src.startsWith("sb:")){src=maqFotoCache[src]||"";if(!src){p.innerHTML='<span class="hint">Carregando a foto…</span>';const k=maqFoto;try{src=await Sync.fetchPhoto(k.slice(3))}catch(_){}if(src)maqFotoCache[k]=src;if(maqFoto!==k)return}}
+  p.innerHTML=src?'<img alt="Etiqueta" src="'+src+'">':'<span class="hint">Foto salva na nuvem (abra com internet para ver).</span>'}
+async function maqPick(inp){const f=inp.files&&inp.files[0];inp.value="";if(!f)return;try{maqFoto=await imgToData(f,1400,0.78);maqFotoShow()}catch(_){toast("Não consegui abrir a foto")}}
+$("#maqCam").onchange=e=>maqPick(e.target);$("#maqGal").onchange=e=>maqPick(e.target);$("#maqFotoDel").onclick=()=>{maqFoto=null;maqFotoShow()};
+function openMaq(key,mid){const c=clients.find(x=>x.key===key);if(!c)return;const m=mid?(c.maqs||[]).find(x=>x.id===mid):null;maqEd={key,mid:m?m.id:null};
+  $("#maqT").textContent=m?"❄️ "+maqNome(m):"Nova máquina";$("#maqCli").textContent="Cliente: "+c.cliNome;
+  const v=m||{};$("#maqNome").value=v.nome||"";$("#maqTipo").value=v.tipo||TIPOS[0];if($("#maqTipo").selectedIndex<0){const o=document.createElement("option");o.textContent=v.tipo;$("#maqTipo").appendChild(o);$("#maqTipo").value=v.tipo}
+  $("#maqMarca").value=v.marca||"";$("#maqBtus").value=v.btus||"";if($("#maqBtus").selectedIndex<0)$("#maqBtus").value="";$("#maqGas").value=v.gas||"";if($("#maqGas").selectedIndex<0)$("#maqGas").value="Outro";
+  $("#maqModelo").value=v.modelo||"";$("#maqSerie").value=v.serie||"";$("#maqTensao").value=v.tensao||"";$("#maqAmb").value=v.amb||"";$("#maqInst").value=v.inst||"";$("#maqObs").value=v.obs||"";
+  const LL=cliLocais(c);$("#maqLoc").innerHTML=LL.map(l=>'<option value="'+l.id+'">'+esc(l.nome)+"</option>").join("");$("#maqLoc").value=v.loc||"p";if($("#maqLoc").selectedIndex<0)$("#maqLoc").value="p";$("#maqLocL").hidden=LL.length<2;
+  maqFoto=v.foto||null;maqFotoShow();$("#maqDel").hidden=!m;
+  if(m){const i=maqInfo(c,m),H=maqHist(c,m);$("#maqHist").innerHTML='<b style="color:var(--navy)">📋 Histórico</b>'+(i.prox?'<p class="hint" style="margin:2px 0 6px">'+(i.venc?'<b style="color:#B42318">Manutenção venceu em '+br(i.prox)+"</b>":"Próxima manutenção: "+br(i.prox))+"</p>":"")+
+      (H.length?H.map(d=>'<div class="nrow"><div class="nic">'+(d.type==="os"?"🔧":d.type==="mp"?"🩺":"📝")+'</div><div class="ni"><b>'+(d.type==="os"?"OS Nº "+pad(d.num,4):d.type==="mp"?"Preventiva":"Orçamento Nº "+pad(d.num,4))+" · "+br(d.data)+"</b><span>"+esc((d.svc||[]).join(", "))+((d.payload.f||{}).tecnico?" · "+esc(d.payload.f.tecnico):"")+'</span></div><div class="na"><button class="btn ghost small" type="button" data-mhpdf="'+d.id+'">📄 PDF</button></div></div>').join(""):'<p class="hint" style="margin:4px 0">Nenhum serviço registrado nesta máquina ainda.</p>')}
+  else $("#maqHist").innerHTML="";openM("#mMaq")}
+$("#maqHist").addEventListener("click",async e=>{const b=e.target.closest("[data-mhpdf]");if(!b)return;const d=docs.find(x=>x.id===b.dataset.mhpdf);if(!d)return;b.disabled=true;try{closeM($("#mMaq"));if(d.type==="mp")await showMpPdf(d);else await showDocPdf(d,null)}catch(err){console.error(err);toast("Erro ao gerar o PDF")}finally{b.disabled=false}});
+async function cliSave(c){c.atualizadoEm=Date.now();await DB.put("clients",c);clients=await DB.all("clients")}
+$("#maqSave").onclick=async()=>{if(!maqEd)return;const c=clients.find(x=>x.key===maqEd.key);if(!c)return;const L=Array.isArray(c.maqs)?c.maqs.slice():[];
+  const v={nome:$("#maqNome").value.trim(),tipo:$("#maqTipo").value,marca:$("#maqMarca").value.trim(),btus:$("#maqBtus").value,gas:$("#maqGas").value,modelo:$("#maqModelo").value.trim(),serie:$("#maqSerie").value.trim(),tensao:$("#maqTensao").value,amb:$("#maqAmb").value.trim(),inst:$("#maqInst").value,obs:$("#maqObs").value.trim(),foto:maqFoto||"",loc:$("#maqLoc").value||"p"};
+  if(!v.nome){toast("Dê um nome para a máquina (ex.: Split da sala)");$("#maqNome").focus();return}
+  if(!maqEd.mid){const dup=L.find(x=>norm(x.nome||"")===norm(v.nome)||maqSig(x)===maqSig(v));if(dup&&!(await ask("Máquina repetida?","Parece ser "+maqNome(dup)+" ("+(maqDesc(dup)||"já cadastrada")+"), que já está na ficha. Cadastrar mesmo assim?","Cadastrar mesmo assim","Voltar")))return}
+  if(maqEd.mid){const m=L.find(x=>x.id===maqEd.mid);Object.assign(m,v,{atualizadoEm:Date.now()})}else L.push(Object.assign({id:"m"+uid(),criadoEm:Date.now()},v));
+  c.maqs=L;await cliSave(c);closeM($("#mMaq"));renderClientes();toast("Máquina salva")};
+$("#maqDel").onclick=async()=>{if(!maqEd||!maqEd.mid)return;const c=clients.find(x=>x.key===maqEd.key);const m=c&&(c.maqs||[]).find(x=>x.id===maqEd.mid);if(!m)return;
+  if(!(await ask("Excluir a máquina "+maqNome(m)+"?","Ela sai da ficha de "+c.cliNome+". As OS e preventivas antigas continuam guardadas.","Excluir")))return;c.maqs=c.maqs.filter(x=>x.id!==m.id);await cliSave(c);closeM($("#mMaq"));renderClientes();toast("Máquina excluída")};
+async function maqFromEq(c,eqs,loc){if(!c||!Array.isArray(eqs)||!eqs.length)return;const L=Array.isArray(c.maqs)?c.maqs:[];let ch=false;
+  for(const e of eqs){if(!(e.marca||e.btus||e.modelo||e.amb))continue;let m=e.mid&&L.find(x=>x.id===e.mid);
+    if(m){["tipo","marca","btus","gas","amb"].forEach(k=>{if(e[k]&&m[k]!==e[k]){m[k]=e[k];ch=true}});if(e.modelo&&e.modelo!==m.modelo&&e.modelo!==m.serie){m.modelo=e.modelo;ch=true}continue}
+    const dup=L.find(x=>maqSig(x)===maqSig(e));
+    if(dup&&await askBase("Máquina já cadastrada?","Parece ser "+maqNome(dup)+" ("+(maqDesc(dup)||"")+"), que já está na ficha de "+c.cliNome+". Usar o cadastro dela?","Usar a cadastrada","Cadastrar como nova")){e.mid=dup.id;continue}
+    const nm={id:"m"+uid(),nome:e.amb||e.tipo||"Ar-condicionado",tipo:e.tipo||"",marca:e.marca||"",btus:e.btus||"",modelo:e.modelo||"",gas:e.gas||"",amb:e.amb||"",loc:loc||"p",criadoEm:Date.now()};L.push(nm);e.mid=nm.id;ch=true}
+  if(ch){c.maqs=L;await cliSave(c)}}
+async function maqFromMp(c,f){if(!c||!f.eqId)return;const L=Array.isArray(c.maqs)?c.maqs:[];const tens=f.vnom?f.vnom+" V":"";
+  const up=m=>{Object.assign(m,{nome:f.eqId.trim(),tipo:f.tipo||m.tipo,marca:f.marca||m.marca,btus:f.btus||m.btus,modelo:f.modelo||m.modelo,gas:f.gas||m.gas,tec:f.tec||m.tec,inom:f.inom||m.inom,tensao:tens||m.tensao})};
+  let m=f.mid&&L.find(x=>x.id===f.mid);
+  if(!m){const dup=L.find(x=>norm(x.nome||"")===norm(f.eqId));if(dup&&await askBase("Máquina já cadastrada?","Parece ser "+maqNome(dup)+" ("+(maqDesc(dup)||"")+"), que já está na ficha de "+c.cliNome+". Usar o cadastro dela?","Usar a cadastrada","Cadastrar como nova"))m=dup}
+  if(!m){m={id:"m"+uid(),criadoEm:Date.now(),amb:"",loc:f.locId||"p"};L.push(m)}up(m);f.mid=m.id;const el=$('#pg-mp [data-mp=mid]');if(el)el.value=m.id;c.maqs=L;await cliSave(c)}
+function mpLocChips(f){const box=$("#mpLocs");if(!box)return;const c=clients.find(x=>x.key===norm(f.cliNome||""));const L=c?cliLocais(c):[],cur=f.locId||"p";
+  const h=!c?"":'<span class="lbl">Local:</span>'+L.map(l=>'<button type="button" data-mploc="'+l.id+'" class="'+(l.id===cur?"on":"")+'">📍 '+esc(l.nome)+"</button>").join("")+'<button type="button" class="new" data-mploc="+">+ Novo local</button>';if(box._h!==h){box._h=h;box.innerHTML=h}}
+function mpPickLoc(l){const set=(k,v)=>{const el=$('#pg-mp [data-mp='+k+']');if(el)el.value=v||""};set("cliEnd",l.end);set("cliBairro",l.bairro);set("cliCidade",l.cidade);set("cliUf",l.uf);set("cliCep",l.cep);set("locId",l.id==="p"?"":l.id);set("locNome",l.id==="p"?"":l.nome);mpRender();mpSave()}
+$("#mpLocs").addEventListener("click",e=>{const b=e.target.closest("[data-mploc]");if(!b)return;const c=clients.find(x=>x.key===norm(mpGet().cliNome||""));if(!c)return;
+  if(b.dataset.mploc==="+"){openLoc(c.key,null,l=>mpPickLoc(l));return}const l=cliLocais(c).find(x=>x.id===b.dataset.mploc);if(l)mpPickLoc(l)});
+function mpMaqChips(f){const box=$("#mpMaqs");if(!box)return;const c=clients.find(x=>x.key===norm(f.cliNome||""));const multi=c&&cliLocais(c).length>1,lc=f.locId||"p";const L=c&&Array.isArray(c.maqs)?c.maqs.filter(m=>!multi||(m.loc||"p")===lc):[];
+  const h=!L.length?"":'<span class="lbl">Máquinas de '+esc(first(c.cliNome))+':</span>'+L.map(m=>'<button type="button" data-mpmaq="'+m.id+'" class="'+(f.mid===m.id?"on":"")+'">❄️ '+esc(maqNome(m))+(m.btus?" · "+esc(m.btus):"")+"</button>").join("")+'<button type="button" class="new" data-mpmaq="">+ Máquina nova</button>';
+  if(box._h!==h){box._h=h;box.innerHTML=h}}
+$("#mpMaqs").addEventListener("click",e=>{const b=e.target.closest("[data-mpmaq]");if(!b)return;const set=(k,v)=>{const el=$('#pg-mp [data-mp='+k+']');if(!el)return;el.value=v==null?"":v;if(el.tagName==="SELECT"&&el.selectedIndex<0)el.selectedIndex=0};
+  if(!b.dataset.mpmaq){["mid","eqId","marca","modelo","inom"].forEach(k=>set(k,""));$('#pg-mp [data-mp=eqId]').focus();mpRender();mpSave();toast("Preencha a máquina nova: ela entra na ficha do cliente ao gerar o relatório");return}
+  const c=clients.find(x=>x.key===norm(mpGet().cliNome||""));const m=c&&(c.maqs||[]).find(x=>x.id===b.dataset.mpmaq);if(!m)return;
+  set("mid",m.id);set("eqId",maqNome(m));if(m.tipo){const el=$('#pg-mp [data-mp=tipo]');const t=[...el.options].find(o=>norm(o.textContent)===norm(m.tipo));if(t)el.value=t.textContent}
+  ["marca","modelo","btus"].forEach(k=>{if(m[k])set(k,m[k])});if(m.gas&&[...$('#pg-mp [data-mp=gas]').options].some(o=>o.value===m.gas||o.textContent===m.gas))set("gas",m.gas);if(m.tec)set("tec",m.tec);if(m.inom)set("inom",m.inom);
+  if(m.tensao){const n=String(m.tensao).replace(/\D/g,"");if(n)set("vnom",n)}mpRender();mpSave()});
+function renderPnMaq(){const L=[];clients.forEach(c=>(c.maqs||[]).forEach(m=>{const i=maqInfo(c,m);if(i.venc)L.push({c,m,i})}));L.sort((a,b)=>a.i.prox.localeCompare(b.i.prox));
+  const emp=cfg.nome||"Boreal Clima";
+  $("#pnMaq").innerHTML=L.length?L.slice(0,40).map(({c,m,i})=>{const n=waNum(c.cliTel),dias=Math.round((new Date(today()+"T12:00:00")-new Date(i.prox+"T12:00:00"))/864e5);
+    const msg="Olá"+(first(c.cliNome)?", "+first(c.cliNome):"")+"! Tudo bem? Aqui é da "+emp+" ❄️\n\nPassando para lembrar que a manutenção do seu ar-condicionado ("+maqNome(m)+") venceu em "+br(i.prox)+". A limpeza em dia deixa o ar mais saudável, gasta menos energia e evita defeitos.\n\nQuer agendar? É só me dizer o melhor dia!";
+    return'<div class="nrow"><div class="nic">❄️</div><div class="ni"><b>'+esc(c.cliNome)+" · "+esc(maqNome(m))+"</b><span>Venceu em "+br(i.prox)+" (há "+dias+" dia"+(dias===1?"":"s")+") · último serviço "+br(i.last.data)+'</span></div><div class="na">'+(n?'<a class="btn wa small" target="'+waTarget()+'" rel="noopener" href="'+waLink(n,msg)+'">💬 Lembrar</a>':"")+"</div></div>"}).join("")
+    :'<p class="hint" style="margin:4px 0">Nenhuma máquina com manutenção vencida. 👍</p>'}
+async function mig40(){if(cfg.mig40)return;const cs=await DB.all("clients"),ds=await DB.all("docs");let n=0;
+  for(const c of cs){const L=Array.isArray(c.maqs)?c.maqs:[];let ch=false;const has=sg=>L.some(x=>x.sig0===sg||maqSig(x)===sg);
+    ds.filter(d=>d.cli===c.key&&d.type==="os"&&d.payload).sort((a,b)=>(a.data||"").localeCompare(b.data||"")).forEach(d=>(d.payload.eq||[]).forEach(e=>{if(!(e.marca||e.btus||e.modelo||e.amb))return;const sg=maqSig(e);if(has(sg))return;
+      L.push({id:"m"+uid(),nome:e.amb||e.tipo||"Ar-condicionado",tipo:e.tipo||"",marca:e.marca||"",btus:e.btus||"",modelo:e.modelo||"",gas:e.gas||"",amb:e.amb||"",sig0:sg,criadoEm:Date.now()});ch=true;n++}));
+    ds.filter(d=>d.cli===c.key&&d.type==="mp"&&d.payload).forEach(d=>{const f=d.payload.f||{};if(!f.eqId||L.some(x=>norm(x.nome||"")===norm(f.eqId)))return;
+      L.push({id:"m"+uid(),nome:f.eqId,tipo:f.tipo||"",marca:f.marca||"",btus:f.btus||"",modelo:f.modelo||"",gas:f.gas||"",tec:f.tec||"",inom:f.inom||"",tensao:f.vnom?f.vnom+" V":"",amb:"",criadoEm:Date.now()});ch=true;n++});
+    if(ch){c.maqs=L;c.atualizadoEm=Date.now();await DB.put("clients",c)}}
+  cfg.mig40=Date.now();await saveCfgGrupos();if(n){clients=await DB.all("clients");try{renderClientes()}catch(_){}toast(n+" máquina"+(n>1?"s foram importadas":" foi importada")+" das OS antigas para as fichas dos clientes")}}
 /* ---------- agenda: horários livres ---------- */
 function hm(x){const a=String(x||"0:0").split(":").map(Number);return a[0]*60+(a[1]||0)}
 function mh(m){m=Math.max(0,Math.round(m));return pad(Math.floor(m/60))+":"+pad(m%60)}
@@ -4161,7 +4351,7 @@ function renderAgenda(){$$("[data-agv]").forEach(b=>b.classList.toggle("on",b.da
 $$("[data-agv]").forEach(b=>b.onclick=()=>{agView=b.dataset.agv;LS.set("boreal_agview",agView);renderAgenda()});
 function agNextFree(need){const out=[];let perDay={};for(let i=0;i<60&&out.length<8;i++){const ds=addDays(today(),i),w=winOf(ds);if(!w)continue;
     freeOf(ds).forEach(x=>{if(out.length>=8||(perDay[ds]||0)>=2)return;const full=need==="dia";if(full?(x[0]===w[0]||ds!==today())&&x[0]===w[0]&&x[1]===w[1]:x[1]-x[0]>=need){out.push({ds,s:x[0],e:x[1],w});perDay[ds]=(perDay[ds]||0)+1}})}return out}
-function renderAgFree(){const opts=[[30,"30 min"],[60,"1h"],[120,"2h"],[180,"3h"],[240,"4h"],["dia","Dia todo"]];
+function renderAgFree(){const opts=[[30,"30 min"],[60,"1h"],[120,"2h"],[180,"3h"],[240,"4h"],[300,"5h"],[360,"6h"],[420,"7h"],[480,"8h"],["dia","Dia todo"]];
   $("#agDurs").innerHTML='<span class="hint" style="margin:0;align-self:center">Preciso de:</span>'+opts.map(o=>'<button type="button" data-need="'+o[0]+'" class="'+(String(agNeed)===String(o[0])?"on":"")+'">'+o[1]+"</button>").join("");
   const L=agNextFree(agNeed==="dia"?"dia":Number(agNeed)),tom=addDays(today(),1);
   $("#agOpts").innerHTML=L.length?L.map(x=>'<button type="button" data-fds="'+x.ds+'" data-fs="'+mh(x.s)+'"><span>'+(x.ds===today()?"Hoje":x.ds===tom?"Amanhã":DS3[dowOf(x.ds)]+" "+br(x.ds).slice(0,5))+" · "+mh(x.s)+"</span><small>"+(agNeed==="dia"?"dia inteiro livre":"livre até "+mh(x.e))+"</small></button>").join(""):'<p class="hint" style="margin:0">Nenhum horário livre com esse tempo nos próximos 60 dias.</p>'}
@@ -4743,7 +4933,7 @@ function mpRender(){const f=mpGet(),c=mpCalc(f,mpPrevA(norm(f.cliNome||""),f.eqI
   const tx=mpN(f.text),u=f.un||"psi",gs=f.gas||"R-410A";
   if(tx!=null){const W=mpWork(gs,tx,u);$("#mpRepOut").innerHTML="📘 <b>"+gs+" com "+num1(tx)+" °C lá fora</b> · repouso esperado: <b>≈ "+num1(fromAbs(pSat(gs,tx,"V"),u))+" "+u+"</b> (±10%) · trabalho normal: <b>"+num1(W.plo)+" a "+num1(W.phi)+" "+u+"</b>"}
   else $("#mpRepOut").innerHTML="📘 Coloque a <b>temperatura ambiente externa</b> para ver a pressão de repouso e de trabalho esperadas para o "+gs+".";
-  mpHist(f)}
+  mpHist(f);try{mpLocChips(f);mpMaqChips(f)}catch(_){}}
 function mpPrev(key,eq,except,before){return docs.filter(d=>d.type==="mp"&&d.cli===key&&d.id!==except&&(!before||(d.data||"")<=before)&&norm(((d.payload||{}).f||{}).eqId||"")===norm(eq||"")).sort((a,b)=>(b.data||"").localeCompare(a.data||""))[0]||null}
 function mpHist(f){const key=norm(f.cliNome||""),el=$("#mpHist");if(!key){el.innerHTML="";return}
   const eqs=[...new Set(docs.filter(d=>d.type==="mp"&&d.cli===key).map(d=>((d.payload||{}).f||{}).eqId||"").filter(Boolean))];
@@ -4766,7 +4956,7 @@ function mpOpen(d){mpSet(d.payload.f);mpEdit={id:d.id,criadoEm:d.criadoEm};mpDir
 $("#mpGen").onclick=async()=>{const f=mpGet();if(!f.cliNome.trim()){toast("Coloque o nome do cliente");$('#pg-mp [data-mp=cliNome]').focus();return}
   if(!f.eqId.trim()){toast("Identifique o equipamento (ex.: Split da sala)");$('#pg-mp [data-mp=eqId]').focus();return}
   const c=mpCalc(f);if(!c.R.length){toast("Preencha ao menos uma medição");return}
-  const cd={cliNome:f.cliNome.trim()};["cliDoc","cliTel","cliEmail","cliEnd","cliBairro","cliCidade","cliUf","cliCep"].forEach(k=>{if(f[k])cd[k]=k==="cliUf"?f[k].toUpperCase():f[k]});const cli=await upsertClient(cd);const key=cli?cli.key:norm(f.cliNome);
+  const cd={cliNome:f.cliNome.trim()};["cliDoc","cliTel","cliEmail"].concat(f.locId&&f.locId!=="p"?[]:["cliEnd","cliBairro","cliCidade","cliUf","cliCep"]).forEach(k=>{if(f[k])cd[k]=k==="cliUf"?f[k].toUpperCase():f[k]});const cli=await upsertClient(cd);const key=cli?cli.key:norm(f.cliNome);try{await maqFromMp(cli,f)}catch(e){console.warn(e)}
   const id=mpEdit?mpEdit.id:"mp_"+uid();
   const rec={id,type:"mp",num:0,cli:key,cliNome:f.cliNome.trim(),data:f.data||today(),total:0,svc:["Manutenção preventiva"],status:c.geral||"",criadoEm:mpEdit?mpEdit.criadoEm:Date.now(),atualizadoEm:Date.now(),payload:{type:"mp",f,geral:c.geral}};
   await DB.put("docs",rec);await refresh();mpEdit={id,criadoEm:rec.criadoEm};mpDirty=false;mpSave();
@@ -4784,7 +4974,7 @@ async function renderMpPDF(rec){try{await (document.fonts&&document.fonts.ready)
   const meta={nome,cnpj:cfg.cnpj,tel:cfg.tel,email:cfg.email,end:cfg.end,site:cfg.site,num:"",numTxt:br(rec.data),title:"RELATÓRIO DE MANUTENÇÃO PREVENTIVA",short:"Preventiva",
     hdr2:nome+" · Manutenção preventiva · "+f.cliNome,dataTxt:br(rec.data),cliente:f.cliNome,logoImg:custom,lock:custom?null:await loadImg(LOGO_LOCK),showName:!!custom||norm(nome)!=="boreal clima"};
   const d=new Doc(meta);
-  d.section("Cliente");d.fields([["Nome / Razão social",f.cliNome],["CPF / CNPJ",f.cliDoc],["WhatsApp / Celular",f.cliTel],["E-mail",f.cliEmail],["Endereço do serviço",[f.cliEnd,f.cliBairro].filter(Boolean).join(" – ")],["Cidade / UF",[f.cliCidade,(f.cliUf||"").toUpperCase()].filter(Boolean).join(" / ")],["CEP",f.cliCep]],2);
+  d.section("Cliente");d.fields([["Nome / Razão social",f.cliNome],["CPF / CNPJ",f.cliDoc],["WhatsApp / Celular",f.cliTel],["E-mail",f.cliEmail],["Endereço do serviço"+(f.locId&&f.locNome?" · "+f.locNome:""),[f.cliEnd,f.cliBairro].filter(Boolean).join(" – ")],["Cidade / UF",[f.cliCidade,(f.cliUf||"").toUpperCase()].filter(Boolean).join(" / ")],["CEP",f.cliCep]],2);
   d.section("Equipamento");d.fields([["Identificação",f.eqId],["Tipo",f.tipo],["Marca / modelo",[f.marca,f.modelo].filter(Boolean).join(" · ")],["Capacidade",f.btus?f.btus+" BTU/h":""],["Tecnologia",f.tec],["Fluido refrigerante",f.gas],["Tensão nominal",f.vnom?f.vnom+" V":""],["Corrente do compressor (etiqueta)",f.inom?String(f.inom).replace(".",",")+" A":""]],2);
   d.section("Condições da medição");d.fields([["Data",br(rec.data)],["Temperatura ambiente externa",f.text?f.text+" °C":""],["Temperatura ambiente interno",f.tint?f.tint+" °C":""],["Técnico",f.tecnico]],2);
   d.section("Medições");
@@ -4814,7 +5004,7 @@ setTimeout(()=>{try{mpInit()}catch(e){console.warn(e)}},0);
 function mpInit(){const dr=LS.get(MP_DRAFT,null);if(dr&&dr.f){mpSet(dr.f);mpEdit=dr.edit||null;$("#mpUn").dataset.prev=dr.f.un||"psi"}else{mpDefaults();$("#mpUn").dataset.prev="psi"}mpRender()}
 
 /* painel */
-function renderPainel(){const cur=ymNow(),months=[];for(let i=11;i>=0;i--)months.push(ymShift(cur,-i));
+function renderPainel(){try{renderPnMaq()}catch(e){console.warn(e)}const cur=ymNow(),months=[];for(let i=11;i>=0;i--)months.push(ymShift(cur,-i));
   const fm=months.map(m=>finMonthBase(m)),tot=fm.reduce((s,r)=>s+r.bruto,0),nOS=fm.reduce((s,r)=>s+r.os.length,0),media=nOS?tot/nOS:0,from=months[0]+"-01";
   const orcs=docs.filter(d=>d.type==="orc"&&(d.data||"")>=from),apr=orcs.filter(d=>d.status==="aprovado").length,lost=orcs.filter(d=>orcReleased(d)).length,abertos=orcs.length-apr-lost;
   const conv=apr+lost?Math.round(apr/(apr+lost)*100):0;const ctAt=contratos.filter(c=>c.ativo!==false),fixa=ctAt.reduce((s,c)=>s+(Number(c.valor)||0)/(Number(c.meses)||1),0);
@@ -4848,7 +5038,7 @@ $("#teamList").addEventListener("click",async e=>{const b=e.target.closest("[dat
 /* ============================================================
    NUVEM (Supabase): login + sincronização
    ============================================================ */
-const APP_VERSION="Versão 39 · 30/11/2026 · Agenda com horários livres";
+const APP_VERSION="Versão 41 · 30/11/2026 · Vários endereços por cliente";
 const SB_URL="https://xipiemiyvrwfxosbfpvl.supabase.co",SB_KEY="sb_publishable_RtUvyM---ErVKDlMnonTVg_AEy9yL5I";
 let sb=null,appStarted=false;
 function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+s.length.toString(36)}
@@ -4866,7 +5056,7 @@ const Sync=(()=>{
     if(!sb||!user)return;
     if(!navigator.onLine){const n=await pendingCount();setState("offline",n?"Sem internet · "+n+" para enviar":"Sem internet · salvo no aparelho");return}
     if(busy){again=true;return}busy=true;setState("busy","Sincronizando…");
-    try{await push();await pull();if(!isFunc())try{await mig37()}catch(e){console.warn(e)}if(!isFunc()&&!cfg.catalogoV2){const a=seedCatalog();if(a)toast("Lista completa de materiais adicionada: "+a+" itens na aba Financeiro")}if(!isFunc()){if(!cfg.custoV1)migrateCusto();await autoClose();await syncContratos()}const n=await pendingCount();setState(n?"busy":"ok",n?n+" para enviar":"Salvo na nuvem");if(n)again=true}
+    try{await push();await pull();if(!isFunc()){try{await mig37()}catch(e){console.warn(e)}try{await mig40()}catch(e){console.warn(e)}}if(!isFunc()&&!cfg.catalogoV2){const a=seedCatalog();if(a)toast("Lista completa de materiais adicionada: "+a+" itens na aba Financeiro")}if(!isFunc()){if(!cfg.custoV1)migrateCusto();await autoClose();await syncContratos()}const n=await pendingCount();setState(n?"busy":"ok",n?n+" para enviar":"Salvo na nuvem");if(n)again=true}
     catch(e){console.warn("sync",e);const off=!navigator.onLine||/fetch|network|Failed/i.test(String(e&&e.message));
       setState(off?"offline":"err",off?"Sem internet · salvo no aparelho":"Erro ao sincronizar")}
     finally{busy=false;if(again){again=false;kick(1500)}}}
@@ -4877,6 +5067,10 @@ const Sync=(()=>{
       if(!up.has(path)){const {error}=await sb.storage.from("fotos").upload(path,dataURLtoBlob(s),{upsert:true,contentType:"image/jpeg"});if(error&&!/exist|duplicate/i.test(error.message))throw error;up.add(path);ch=true}
       a[i]="sb:"+path}}
     if(ch)LS.set(upKey(),[...up]);return out}
+  async function uploadCli(rec){if(!Array.isArray(rec.maqs)||!rec.maqs.some(m=>typeof m.foto==="string"&&m.foto.startsWith("data:")))return rec;const out=JSON.parse(JSON.stringify(rec));
+    for(const m of out.maqs){const s=m.foto;if(typeof s!=="string"||!s.startsWith("data:"))continue;const path=CID()+"/maq/"+m.id+"/"+fnv(s)+".jpg";
+      const {error}=await sb.storage.from("fotos").upload(path,dataURLtoBlob(s),{upsert:true,contentType:"image/jpeg"});if(error&&!/exist|duplicate/i.test(error.message))throw error;m.foto="sb:"+path}
+    return out}
   async function removeFolder(pre){try{const {data}=await sb.storage.from("fotos").list(pre);if(data&&data.length)await sb.storage.from("fotos").remove(data.map(f=>pre+"/"+f.name))}catch(_){}}
   async function uploadNota(rec){const out=Object.assign({},rec);const s=rec.file;
     if(typeof s==="string"&&s.startsWith("data:")){const mime=(s.match(/^data:(.*?);/)||[])[1]||"application/octet-stream";const ext=mime==="application/pdf"?"pdf":mime==="image/png"?"png":"jpg";
@@ -4890,7 +5084,7 @@ const Sync=(()=>{
       if(isFunc()&&!FUNC_OK[it.kind]){await DB.del("outbox",it.key,true);continue}
       if(it.kind==="cfg"){rows.push({user_id:CID(),kind:"cfg",id:"main",data:cfg,deleted:false},{user_id:CID(),kind:"cfgpub",id:"main",data:cfgPublico(),deleted:false})}
       else{const store=STORE_OF[it.kind];if(!store){await DB.del("outbox",it.key,true);continue}const rec=await DB.get(store,it.id);
-        if(rec){let data=it.kind==="doc"?await uploadPhotos(rec):(it.kind==="nota"||it.kind==="sai")?await uploadNota(rec):rec;
+        if(rec){let data=it.kind==="doc"?await uploadPhotos(rec):(it.kind==="nota"||it.kind==="sai")?await uploadNota(rec):it.kind==="client"?await uploadCli(rec):rec;
           if(it.kind==="doc"&&data.payload&&data.payload.mats){const cs=data.payload.mats.map(m=>m.custo==null||m.custo===""?null:Number(m.custo));data=JSON.parse(JSON.stringify(data));data.payload.mats.forEach(m=>{delete m.custo});
             rows.push({user_id:CID(),kind:"doc",id:it.id,data,deleted:false});if(!isFunc()&&cs.some(x=>x!=null))rows.push({user_id:CID(),kind:"dc",id:it.id,data:{custos:cs},deleted:false})}
           else rows.push({user_id:CID(),kind:it.kind,id:it.id,data,deleted:false})}
@@ -5024,7 +5218,7 @@ async function startApp(){appStarted=true;
   else if(lgMode!=="newpass")showLogin("in");
   window.addEventListener("online",async()=>{if(Sync.user()||!sb)return;try{const s=(await sb.auth.getSession()).data.session;if(s)await onSignedIn(s.user);else if(appStarted)showLogin("in")}catch(_){}});
 })();
-window.__boreal={Sync,ctl,renderPDF,makePdf,DB,refresh,convertToOS:id=>convertToOS(docs.find(d=>d.id===id)),docs:()=>docs,clients:()=>clients,showTab,mig37:async()=>{delete cfg.mig37;await refresh();return mig37()},cfg:()=>cfg};
+window.__boreal={Sync,ctl,renderPDF,makePdf,DB,refresh,convertToOS:id=>convertToOS(docs.find(d=>d.id===id)),docs:()=>docs,clients:()=>clients,showTab,mig37:async()=>{delete cfg.mig37;await refresh();return mig37()},mig40:async()=>{delete cfg.mig40;await refresh();return mig40()},cfg:()=>cfg};
 })();
 </script>
 </body>
