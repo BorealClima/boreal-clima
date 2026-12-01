@@ -279,6 +279,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 .gtot{font-weight:700;color:var(--navy);font-size:15px}
 .gpick{display:flex;justify-content:space-between;align-items:center;width:100%;gap:12px;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:14px 16px;margin-bottom:8px;cursor:pointer;text-align:left;font-size:16px;color:var(--text)}
 .gpick:active{background:var(--ice)}
+#mBMenu .gpick{flex-direction:column;align-items:flex-start;gap:3px}#mBMenu .gpick b{font-size:16px;color:var(--navy)}#mBMenu .gpick span{white-space:normal;color:var(--muted);font-weight:500;font-size:13.5px;line-height:1.35}
 .gpick span{color:var(--blue);font-weight:600;font-size:14px;white-space:nowrap}
 .doc.orc.expired{background:#FFF1F1;border-color:#EDB1B1;border-left-color:var(--danger)}
 .doc.expired .dt,.doc.expired .dv{color:#A32626}
@@ -912,7 +913,7 @@ body.func .adm{display:none!important}
     </div>
     <p class="hint" id="balSub" style="text-align:center;margin:6px 0 0"></p>
     <div id="balCheck"></div>
-    <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn primary small" type="button" id="balMovBtn">↔ Movimentar</button><button class="btn line small" type="button" id="balConfBtn">🔍 Conferir saldo</button><button class="btn line small" type="button" id="balPdf">📄 PDF do balanço</button></div>
+    <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn primary small" type="button" id="balMovBtn">↔ Movimentar</button><button class="btn line small" type="button" id="balPdf">📄 PDF do balanço</button></div>
   </section>
   <section class="card"><details class="mcat" id="balMovBox"><summary><span class="mcn" id="balMovT">↔ Movimentações do mês</span><span class="mcc" id="balMovSum"></span></summary><div class="mcbody" id="balMovList"></div></details></section>
   <div class="two">
@@ -971,7 +972,6 @@ body.func .adm{display:none!important}
     <button class="gpick" type="button" data-bmm="apl"><b>💹 Aplicação financeira</b><span>Apliquei ou resgatei dinheiro do banco</span></button>
     <button class="gpick" type="button" data-bmm="ant"><b>💳 Pagar dívida antecipada</b><span>Quitar parcelas antes do vencimento</span></button>
     <button class="gpick" type="button" data-bmm="vnd"><b>🚗 Vender um bem</b><span>O bem sai do balanço; ganho ou perda vai para a DRE</span></button>
-    <button class="gpick" type="button" data-bmm="conf"><b>🔍 Conferir saldo</b><span>Comparar com o extrato do banco ou o dinheiro contado</span></button>
   </div>
   <div class="actions"><button class="btn line" type="button" data-close>Fechar</button></div>
 </div></div>
@@ -4656,7 +4656,7 @@ $("#balMovList").addEventListener("click",e=>{const r=e.target.closest("[data-bm
   if(k==="apl")return openBM("apl",(B.apls||[]).find(x=>x.id===id));if(k==="conf")return openBM("conf",(B.ajs||[]).find(x=>x.id===id));
   if(k==="vnd"){const b=B.bens.find(x=>x.id===id);return openBM("vnd",b&&Object.assign({id:b.id},b.venda,{bem:b.id}))}
   if(k==="ant"){const d=B.divs.find(x=>x.id===r.dataset.bmdid);const a=d&&(d.ant||[]).find(x=>x.id===id);return openBM("ant",a&&Object.assign({div:d.id},a))}});
-$("#balMovBtn").onclick=()=>openM("#mBMenu");$("#balConfBtn").onclick=()=>openBM("conf",null);
+$("#balMovBtn").onclick=()=>openM("#mBMenu");
 $("#mBMenu").addEventListener("click",e=>{const b=e.target.closest("[data-bmm]");if(!b)return;closeM($("#mBMenu"));const m=b.dataset.bmm;if(m==="trf")return openMov(null);openBM(m,null)});
 let bmMode="",bmEd=null;
 function openBM(mode,x){bmMode=mode;bmEd=x||null;const B=balCfg();$$("#mBM [data-bm]").forEach(l=>{const t=l.dataset.bm.split(" ");l.hidden=!(t.includes("all")||t.includes(mode))});
@@ -5329,7 +5329,7 @@ $("#teamList").addEventListener("click",async e=>{const b=e.target.closest("[dat
 /* ============================================================
    NUVEM (Supabase): login + sincronização
    ============================================================ */
-const APP_VERSION="Versão 46 · 01/12/2026 · Movimentações no Balanço";
+const APP_VERSION="Versão 48 · 01/12/2026 · Sem conferir saldo";
 const SB_URL="https://xipiemiyvrwfxosbfpvl.supabase.co",SB_KEY="sb_publishable_RtUvyM---ErVKDlMnonTVg_AEy9yL5I";
 let sb=null,appStarted=false;
 function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+s.length.toString(36)}
