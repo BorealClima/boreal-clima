@@ -146,6 +146,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 .mrow.serv .mname{color:var(--blue)}
 .srow{display:grid;grid-template-columns:minmax(0,1fr) 140px 40px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .srow-h{display:grid;grid-template-columns:minmax(0,1fr) 140px 40px;gap:8px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;padding:4px 0}
+.srvmat{grid-column:1/-1;margin:-2px 0 4px;border:1px dashed var(--line);border-radius:10px;background:#FAFBFD}.srvmat>summary{cursor:pointer;list-style:none;padding:6px 10px;font-size:12.5px;font-weight:700;color:var(--muted)}.srvmat>summary::-webkit-details-marker{display:none}.srvmat[open]>summary{color:var(--navy)}.srvmat .smbody{padding:0 10px 10px}
+.smrow{display:grid;grid-template-columns:minmax(0,1fr) 80px 36px;gap:6px;margin-bottom:6px}.smrow .rm{width:34px;height:34px}
 .srow .rm{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;color:#B42318;font-weight:700}
 .mpref{background:#EEF5FF;border:1px solid #CFE0FA;border-radius:12px;padding:10px 14px;font-size:14px;color:#1E3A5F;margin:2px 0 12px}.mpref b{color:var(--navy)}.mpref:empty{display:none}
 .mpout{font-size:14px;font-weight:700;color:var(--blue);margin:-2px 0 10px;min-height:2px}
@@ -497,7 +499,7 @@ body.func .adm{display:none!important}
   </section>
 
   <section class="card">
-    <h2><span class="n">5</span>Serviços, peças e materiais<span class="right hbtns"><button class="btn ghost small addGrp" type="button">+ Grupo</button><button class="btn ghost small addServ" type="button">+ Serviço</button><button class="btn ghost small addMat" type="button">+ Item</button></span></h2>
+    <h2><span class="n">5</span>Serviços, peças e materiais<span class="right hbtns"><button class="btn ghost small addServ" type="button">+ Serviço</button><button class="btn ghost small addMat" type="button">+ Item</button></span></h2>
     <p class="hint">Use <b>+ Serviço</b> para escolher um serviço da sua tabela (o valor entra como está, sem os 20%). Use <b>+ Item</b> para materiais e peças (entram com a margem) e <b>+ Grupo</b> para um kit inteiro de uma vez.</p>
     <div class="matList"></div>
     <div class="mtot"><span class="matTotL">Total de materiais</span><b class="matTotal">R$ 0,00</b></div>
@@ -606,7 +608,7 @@ body.func .adm{display:none!important}
   </section>
 
   <section class="card">
-    <h2><span class="n">7</span>Serviços, peças e materiais<span class="right hbtns"><button class="btn ghost small addGrp" type="button">+ Grupo</button><button class="btn ghost small addServ" type="button">+ Serviço</button><button class="btn ghost small addMat" type="button">+ Item</button></span></h2>
+    <h2><span class="n">7</span>Serviços, peças e materiais<span class="right hbtns"><button class="btn ghost small addServ" type="button">+ Serviço</button><button class="btn ghost small addMat" type="button">+ Item</button></span></h2>
     <p class="hint">Use <b>+ Serviço</b> para escolher um serviço da sua tabela (o valor entra como está, sem os 20%). Use <b>+ Item</b> para materiais e peças (entram com a margem) e <b>+ Grupo</b> para um kit inteiro de uma vez.</p>
     <div class="matList"></div>
     <div class="mtot"><span class="matTotL">Total de materiais</span><b class="matTotal">R$ 0,00</b></div>
@@ -869,7 +871,8 @@ body.func .adm{display:none!important}
 
   <section class="card">
     <h2>Serviços e preços<span class="right savedtag" id="srvSaved"></span></h2>
-    <p class="hint">Cadastre seus serviços e o valor que você cobra. No orçamento e na OS, toque em <b>+ Serviço</b> e escolha: o valor entra <b>do jeito que está aqui</b>, sem os 20%. Toque numa categoria para abrir. Tudo é salvo sozinho.</p>
+    <p class="hint">Cadastre seus serviços e o valor que você cobra. No orçamento e na OS, toque em <b>+ Serviço</b> e escolha: o valor entra <b>do jeito que está aqui</b>, sem os 20%. Toque numa categoria para abrir. Tudo é salvo sozinho.<br>🧰 Em cada serviço, abra <b>Materiais do estoque</b> e coloque o que ele gasta. O cliente não vê: quando você colocar o serviço na OS, esses materiais entram em <b>MATERIAIS GASTOS</b> (Só para você) e saem do estoque ao gerar a OS.</p>
+    <datalist id="srvMatNames"></datalist>
     <input type="search" id="srvSearch" placeholder="Buscar serviço…" style="margin-bottom:10px">
     <div id="cfgServs"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn ghost small" type="button" id="srvAddCat">+ Nova categoria</button></div>
@@ -887,7 +890,7 @@ body.func .adm{display:none!important}
     </div>
   </section>
 
-  <section class="card">
+  <section class="card" hidden id="cfgGroupsCard">
     <h2>Grupos de materiais</h2>
     <p class="hint">Monte kits, como "Instalação 9.000 BTUs". Toque no nome do grupo para abrir e editar. No orçamento ou na OS, toque em <b>+ Grupo</b> e todos os itens entram na lista, um por um, com quantidade e valor de venda.</p>
     <div id="cfgGroups"></div>
@@ -2902,7 +2905,13 @@ const SERV_PADRAO=[["Instalação",["Instalação split 9.000 BTUs","Instalaçã
   ["Reparos",["Visita técnica / diagnóstico","Carga de gás (mão de obra)","Troca de capacitor (mão de obra)","Solda e correção de vazamento","Troca de placa (mão de obra)"]]];
 function servList(){return Array.isArray(cfg.servicos)?cfg.servicos:[]}
 function findServ(name){const n=norm(name);return n?servList().find(x=>norm(x.nome)===n):null}
-function srvRow(x,box){const r=document.createElement("div");r.className="srow";r.innerHTML='<input type="text" data-sv="nome" placeholder="Nome do serviço"><input type="text" data-sv="valor" inputmode="decimal" placeholder="0,00"><button class="rm" type="button" aria-label="Remover">✕</button>';
+function smRow(it){return'<div class="smrow"><input type="text" data-sm="nome" list="srvMatNames" placeholder="Material do estoque" value="'+esc(it&&it.nome||"")+'"><input type="text" data-sm="qtd" inputmode="decimal" placeholder="Qtd" value="'+(it&&it.qtd?fmtQ(it.qtd):"1")+'"><button class="rm" type="button" data-smdel aria-label="Remover">✕</button></div>'}
+function smCount(d){const n=d.querySelectorAll(".smrow").length,f=Array.from(d.querySelectorAll("[data-sm=nome]")).filter(i=>i.value.trim()).length;d.querySelector("summary").textContent="🧰 Materiais do estoque · "+(f?f+" ite"+(f>1?"ns":"m"):"nenhum")+" (só para você)"}
+function srvMatNames(){const st=new Set((cfg.materiais||[]).map(m=>m.nome).filter(Boolean));try{Object.values(estqCalc(today())).forEach(m=>m.nome&&st.add(m.nome))}catch(_){}$("#srvMatNames").innerHTML=[...st].sort((a,b)=>a.localeCompare(b)).map(n=>'<option value="'+esc(n)+'">').join("")}
+function srvRow(x,box){const r=document.createElement("div");r.className="srow";r.innerHTML='<input type="text" data-sv="nome" placeholder="Nome do serviço"><input type="text" data-sv="valor" inputmode="decimal" placeholder="0,00"><button class="rm" type="button" aria-label="Remover">✕</button><details class="srvmat"><summary></summary><div class="smbody"><div class="smlist">'+(x.mats||[]).map(smRow).join("")+'</div><button class="btn ghost small" type="button" data-smadd>+ Material</button></div></details>';
+  {const d=r.querySelector(".srvmat");smCount(d);d.querySelector("[data-smadd]").onclick=()=>{d.querySelector(".smlist").insertAdjacentHTML("beforeend",smRow());smCount(d);const l=d.querySelectorAll("[data-sm=nome]");l[l.length-1].focus();srvSaveSoon()};
+   d.addEventListener("click",e=>{const b=e.target.closest("[data-smdel]");if(b){b.closest(".smrow").remove();smCount(d);srvSaveSoon()}});d.addEventListener("input",()=>smCount(d));
+   d.addEventListener("blur",e=>{const i=e.target;if(i.dataset&&i.dataset.sm==="nome"){const m=findMat(i.value);if(m&&i.value!==m.nome){i.value=m.nome;srvSaveSoon()}}},true)}
   r.querySelector("[data-sv=nome]").value=x.nome||"";const v=r.querySelector("[data-sv=valor]");v.value=x.valor?fmt(x.valor):"";
   v.addEventListener("blur",()=>{if(v.value.trim())v.value=fmt(parseMoney(v.value))});r.querySelector(".rm").onclick=()=>{const c=r.closest(".mcat");r.remove();srvCount(c);srvSaveSoon()};box.appendChild(r);srvCount(r.closest(".mcat"));return r}
 function srvCount(c){if(!c)return;const n=c.querySelectorAll(".sitems .srow").length;c.querySelector(".mcc").textContent=n+" serviço"+(n===1?"":"s")}
@@ -2915,9 +2924,10 @@ function srvCatBox(name,items,open){const el=document.createElement("details");e
   $("#cfgServs").appendChild(el);srvCount(el);return el}
 function renderCfgServs(){$("#cfgServs").innerHTML="";let list=servList();if(!cfg.servicosV1&&!list.length)list=SERV_PADRAO.flatMap(([c,ns])=>ns.map(n=>({nome:n,valor:0,cat:c})));
   const order=[],map={};list.forEach(x=>{const c=x.cat||"Outros";if(!map[c]){map[c]=[];order.push(c)}map[c].push(x)});if(!order.length){order.push("Serviços");map["Serviços"]=[{}]}
-  order.forEach(c=>srvCatBox(c,map[c],false));$("#srvSearch").value=""}
+  order.forEach(c=>srvCatBox(c,map[c],false));$("#srvSearch").value="";srvMatNames()}
 function readCfgServs(){return $$("#cfgServs .mcat").flatMap(el=>{const cat=el.querySelector("[data-scat]").value.trim()||"Outros";
-  return Array.from(el.querySelectorAll(".sitems .srow")).map(r=>({nome:r.querySelector("[data-sv=nome]").value.trim(),valor:parseMoney(r.querySelector("[data-sv=valor]").value),cat}))}).filter(x=>x.nome)}
+  return Array.from(el.querySelectorAll(".sitems .srow")).map(r=>{const o={nome:r.querySelector("[data-sv=nome]").value.trim(),valor:parseMoney(r.querySelector("[data-sv=valor]").value),cat};
+    const ms=Array.from(r.querySelectorAll(".smrow")).map(m=>({nome:m.querySelector("[data-sm=nome]").value.trim(),qtd:Number(String(m.querySelector("[data-sm=qtd]").value).replace(",","."))||0})).filter(m=>m.nome&&m.qtd>0);if(ms.length)o.mats=ms;return o})}).filter(x=>x.nome)}
 let srvTmr=null,srvSusp=false;
 function srvSaveSoon(){if(srvSusp)return;$("#srvSaved").textContent="Salvando…";clearTimeout(srvTmr);srvTmr=setTimeout(srvSaveNow,800)}
 function srvSaveNow(){clearTimeout(srvTmr);srvTmr=null;cfg.servicos=readCfgServs();cfg.servicosV1=true;cfg.atualizadoEm=Date.now();LS.set("boreal_cfg",cfg);DB.mark("cfg","main");$("#srvSaved").textContent="✓ Salvo"}
@@ -3115,7 +3125,7 @@ function FormCtl(type){
     nome.value=d.nome||"";qtd.value=d.qtd!=null&&d.qtd!==""?String(d.qtd):"1";preco.value=typeof d.preco==="number"?(d.preco?fmt(d.preco):""):(d.preco||"");
     if(d.custo!=null&&d.custo!=="")el.dataset.custo=d.custo;
     if(isSv){
-      const pickS=x=>{nome.value=x.nome;preco.value=x.valor?fmt(x.valor):"";sug.classList.remove("open");recalc();saveDraft();qtd.focus();qtd.select&&qtd.select()};
+      const pickS=x=>{nome.value=x.nome;preco.value=x.valor?fmt(x.valor):"";sug.classList.remove("open");recalc();saveDraft();try{svcConsSync()}catch(e){console.warn(e)}qtd.focus();qtd.select&&qtd.select()};
       const showS=()=>{const n=norm(nome.value);const list=servList().filter(x=>!n||norm(x.nome).includes(n)).slice(0,8);
         if(!list.length||(list.length===1&&norm(list[0].nome)===n)){sug.classList.remove("open");return}
         sug.innerHTML="";list.forEach(x=>{const b=document.createElement("button");b.type="button";b.innerHTML=esc(x.nome)+"<span>"+(x.valor?"R$ "+fmt(x.valor):"sem preço")+"</span>";
@@ -3188,7 +3198,7 @@ function FormCtl(type){
   {const ps=q('[data-k=pgSit]');if(ps)ps.addEventListener("change",()=>{ps.classList.remove("invalid");const e=q('[data-k=pgEm]');if(ps.value==="Pago"&&e&&!e.value)e.value=today();recalc();saveDraft()})}
   q(".addMat").onclick=()=>{const el=addMat();saveDraft();el.querySelector("[data-m=nome]").focus()};
   q(".addServ").onclick=()=>{qq(".mrow:not(.serv)").forEach(r=>{const v=k=>r.querySelector('[data-m='+k+']').value.trim();if(!v("nome")&&!v("preco"))r.remove()});const el=addMat({tipo:"serv"});const ml=q(".matList");ml.insertBefore(el,ml.querySelector(".mrow:not(.serv)"));saveDraft();el.querySelector("[data-m=nome]").focus()};
-  q(".addGrp").onclick=()=>openGroupPicker(api);
+  if(q(".addGrp"))q(".addGrp").onclick=()=>openGroupPicker(api);
   function addGroup(g){qq(".mrow").forEach(r=>{const v=k=>r.querySelector('[data-m='+k+']').value.trim();if(!v("nome")&&!v("preco"))r.remove()});
     (g.itens||[]).forEach(it=>{addMat({nome:it.nome,qtd:it.qtd||1,preco:grpItemVenda(it),custo:isFunc()?null:grpItemCusto(it)})});
     if(!qq(".mrow").length)addMat();recalc();saveDraft()}
@@ -3234,7 +3244,15 @@ function FormCtl(type){
     qq(".svcChips .chip").forEach(b=>b.onclick=()=>{const s=b.textContent;st.services.has(s)?st.services.delete(s):st.services.add(s);b.setAttribute("aria-pressed",st.services.has(s));renderChecks();recalc();saveDraft();try{consSvc(s,st.services.has(s))}catch(e){console.warn(e)}})}
   function consGet(){const h=q('[data-k=cons]');return h?mixParse(h.value):[]}
   function consSet(a){const h=q('[data-k=cons]');if(!h)return;h.value=JSON.stringify(a);saveDraft();try{renderOsExtra()}catch(_){}}
-  function consSvc(s,on){if(!isOS||!q('[data-k=cons]'))return;if(!on){const a=consGet(),b=a.filter(x=>x.src!==s);if(b.length!==a.length)consSet(b);return}
+  function svcConsSync(){if(!isOS||!q('[data-k=cons]'))return;const want={};
+    qq(".mrow.serv").forEach(r=>{const nm=r.querySelector("[data-m=nome]").value.trim(),sv=findServ(nm);if(!sv||!(sv.mats||[]).length)return;const k=sv.nome,qn=Number(r.querySelector("[data-m=qtd]").value)||1;want[k]=(want[k]||0)+qn});
+    const a=consGet();let b=a.filter(x=>!x.svc||want[x.src]!=null),ch=b.length!==a.length,added=[];
+    Object.keys(want).forEach(k=>{const sig=String(want[k]),cur=b.filter(x=>x.svc&&x.src===k);if(cur.length&&cur[0].sig===sig)return;b=b.filter(x=>!(x.svc&&x.src===k));
+      findServ(k).mats.forEach(it=>{const m=findMat(it.nome);b.push({nome:m?m.nome:it.nome,qtd:r2((Number(it.qtd)||0)*want[k]),custo:m?matCusto(m):0,src:k,svc:1,sig})});ch=true;added.push(k)});
+    if(ch){consSet(b);if(added.length)toast("🧰 "+added.join(", ")+": materiais anotados em MATERIAIS GASTOS")}}
+  q(".matList").addEventListener("change",e=>{if(e.target.closest(".mrow.serv"))setTimeout(svcConsSync,0)});
+  q(".matList").addEventListener("click",e=>{if(e.target.closest(".mrm"))setTimeout(svcConsSync,0)});
+  function consSvc(s,on){return;if(!isOS||!q('[data-k=cons]'))return;if(!on){const a=consGet(),b=a.filter(x=>x.src!==s);if(b.length!==a.length)consSet(b);return}
     const gs=(cfg.grupos||[]).filter(g=>g.svc===s&&(g.itens||[]).length);if(!gs.length)return;
     const add=g=>{const b=consGet().filter(x=>x.src!==s);(g.itens||[]).forEach(it=>{const e=b.find(x=>x.src===s&&norm(x.nome)===norm(it.nome));if(e)e.qtd=r2(e.qtd+(Number(it.qtd)||1));else b.push({nome:it.nome,qtd:Number(it.qtd)||1,custo:grpItemCusto(it),src:s,grupo:g.nome})});consSet(b);toast("📦 "+g.nome+": materiais anotados em MATERIAIS GASTOS")};
     if(gs.length===1)add(gs[0]);else openGrpCons(gs,s,add)}
@@ -4854,7 +4872,7 @@ function renderOsExtra(){const box=$("#osExtra");if(!box||isFunc()||!ctl.os)retu
   const tn=r2(ns.reduce((t,n)=>t+(Number(n.valor)||0),0));
   $("#oxHead").textContent=d?"OS Nº "+pad(d.num,4)+" · "+(d.cliNome||""):"OS ainda não gerada";
   $("#oxMatSum").textContent=(cons.length+mats.length)?(cons.length+mats.length)+" ite"+(cons.length+mats.length>1?"ns":"m")+" · custo R$ "+fmt(r2(tot+tn)):"nenhum";
-  $("#oxMatList").innerHTML=(rowsG||rowsC?rowsG+rowsC+'<div class="oxtot"><span>Custo dos materiais</span><span>R$ '+fmt(r2(tot))+"</span></div>":'<p class="hint" style="margin:4px 0">Marque o serviço (os materiais do grupo dele entram aqui) ou adicione abaixo. O que você cobrar em Materiais/peças também aparece aqui.</p>')+
+  $("#oxMatList").innerHTML=(rowsG||rowsC?rowsG+rowsC+'<div class="oxtot"><span>Custo dos materiais</span><span>R$ '+fmt(r2(tot))+"</span></div>":'<p class="hint" style="margin:4px 0">Coloque o serviço no item 7 (os materiais cadastrados nele entram aqui) ou adicione abaixo. O que você cobrar em Materiais/peças também aparece aqui.</p>')+
     (d?"":'<p class="hint" style="margin:6px 0 0">O estoque é baixado quando você gerar a OS.</p>');
   $("#oxNotas").innerHTML=ns.length?'<b style="display:block;margin-top:8px;color:var(--navy);font-size:14px">🧾 Compras só desta OS</b>'+ns.map(matRow).join("")+'<div class="oxtot"><span>Total das compras</span><span>R$ '+fmt(tn)+"</span></div>":"";
   $("#oxNotaAdd").disabled=!d;
@@ -5491,7 +5509,7 @@ $("#teamList").addEventListener("click",async e=>{const b=e.target.closest("[dat
 /* ============================================================
    NUVEM (Supabase): login + sincronização
    ============================================================ */
-const APP_VERSION="Versão 57 · 01/12/2026 · Disponível no Painel";
+const APP_VERSION="Versão 58 · 01/12/2026 · Materiais do estoque em cada serviço";
 const SB_URL="https://xipiemiyvrwfxosbfpvl.supabase.co",SB_KEY="sb_publishable_RtUvyM---ErVKDlMnonTVg_AEy9yL5I";
 let sb=null,appStarted=false;
 function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+s.length.toString(36)}
