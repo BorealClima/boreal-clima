@@ -783,7 +783,7 @@ body.func .adm{display:none!important}
   </section>
 
   <section class="card" id="arecBox">
-    <h2>📥 OS a receber<span class="right" id="arecTot" style="color:#8A5800"></span></h2>
+    <h2>📥 A receber<span class="right" id="arecTot" style="color:#8A5800"></span></h2>
     <div id="arecList"></div>
   </section>
 
@@ -795,8 +795,9 @@ body.func .adm{display:none!important}
   </section>
 
   <section class="card">
-    <h2>➕ Despesas</h2>
+    <h2>➕ Receitas e despesas</h2>
     <div class="lbtns">
+      <button class="btn primary" type="button" id="lRec" style="background:#0E6B3F;border-color:#0E6B3F">💰 Receita</button>
       <button class="btn primary" type="button" id="lEmp">🧾 Despesa da empresa</button>
       <button class="btn line" type="button" id="lFix">🔁 Despesas recorrentes</button>
       <button class="btn line" type="button" id="lMov" hidden>↔ Movimentar</button>
@@ -1099,6 +1100,26 @@ body.func .adm{display:none!important}
     <label class="f" id="neVencL">Vencimento da fatura<input type="date" id="neVenc"></label>
   </div>
   <div class="actions"><button class="btn line" type="button" id="neCancel">Voltar</button><button class="btn dark" type="button" id="neOk">Continuar e gerar</button></div>
+</div></div>
+<div class="modal" id="mRec2"><div class="sheet" style="max-width:520px">
+  <h3 id="rvT">💰 Outra receita</h3>
+  <p class="hint">Dinheiro que não veio de uma OS. Entra na DRE como Outras receitas, no mês da data.</p>
+  <div class="grid" style="margin-top:8px">
+    <label class="f">Data<input type="date" id="rvData"></label>
+    <label class="f">Valor (R$)<input type="text" inputmode="decimal" id="rvValor" placeholder="0,00"></label>
+    <label class="f">Categoria<select id="rvCat"><option>Serviço sem OS</option><option>Comissão / indicação</option><option>Reembolso</option><option>Venda de sucata / material velho</option><option>Rendimentos</option><option>Outros</option></select></label>
+    <label class="f">Recebido no<select id="rvPara"><option value="conta">🏦 Banco</option><option value="din">💵 Caixa (dinheiro vivo)</option><option value="rec">⏳ Ainda vou receber</option></select></label>
+    <label class="f wide">Descrição<input type="text" id="rvDesc" placeholder="Ex.: indicação do cliente para a Loja X"></label>
+    <label class="f wide">🔗 Link do comprovante (opcional)<input type="url" id="rvLink" inputmode="url"></label>
+  </div>
+  <div class="addph" style="margin-top:10px"><label class="btn line small filebtn">📷 Foto do comprovante<input type="file" accept="image/*" capture="environment" id="rvCam"></label><label class="btn line small filebtn">🖼️ Galeria ou PDF<input type="file" accept="image/*,application/pdf" id="rvFile"></label><button class="btn line small" type="button" id="rvFileDel" hidden>Remover anexo</button></div>
+  <div id="rvPrev" style="margin-top:8px"></div>
+  <div class="actions"><button class="btn danger" id="rvDel" type="button" hidden>Excluir</button><span style="flex:1"></span><button class="btn line" type="button" data-close>Cancelar</button><button class="btn dark" type="button" id="rvSave">Salvar</button></div>
+</div></div>
+<div class="modal" id="mRvRec"><div class="sheet" style="max-width:420px">
+  <h3>✅ Recebi</h3><p class="hint" id="rvrH"></p>
+  <div class="grid" style="margin-top:8px"><label class="f">Data do recebimento<input type="date" id="rvrData"></label><label class="f">Recebido no<select id="rvrPara"><option value="conta">🏦 Banco</option><option value="din">💵 Caixa</option></select></label></div>
+  <div class="actions"><button class="btn line" type="button" data-close>Cancelar</button><button class="btn dark" type="button" id="rvrSave">Confirmar</button></div>
 </div></div>
 <div class="modal" id="mAj"><div class="sheet" style="max-width:480px">
   <h3 id="ajT">Ajustar estoque</h3>
@@ -3981,7 +4002,7 @@ let osView="form";
 function osListRender(){const box=$("#osListRows");if(!box)return;const qv=norm($("#osListQ").value||"");const C=ctl.os;let h="";
   if(C&&C.hasUnsaved()&&!C.st.docId){const nm=(C.st&&q0("#pg-os [data-k=cliNome]"))||"";h+='<div class="osli" data-osl="draft"><div class="on">📝</div><div class="oc"><b>Rascunho em andamento'+(nm?" · "+esc(nm):"")+'</b><span>Ainda não gerada · toque para continuar</span></div><div class="ov"><small class="st-rs">Rascunho</small></div></div>'}
   const L=docs.filter(d=>d.type==="os").sort((a,b)=>(b.num||0)-(a.num||0)||String(b.data||"").localeCompare(String(a.data||""))).filter(d=>!qv||norm((d.cliNome||"")+" "+pad(d.num,4)).includes(qv));
-  h+=L.map(d=>{const pg=osPago(d),pd=!pg&&((d.payload||{}).f||{}).pgSit==="Pendente";return'<div class="osli" data-osl="'+d.id+'"><div class="on">'+pad(d.num,4)+'</div><div class="oc"><b>'+esc(d.cliNome||"")+"</b><span>"+br(String(((d.payload||{}).f||{}).data||d.data||""))+(d.svc&&d.svc.length?" · "+esc(d.svc.join(", ")):"")+'</span></div><div class="ov">R$ '+fmt(d.total||0)+'<small class="'+(pg?"st-pg":pd?"st-pd":"st-rs")+'">'+(pg?"Paga":pd?"Pendente":"Gerada")+"</small></div></div>"}).join("");
+  h+=L.map(d=>{const pg=osPago(d),bx=osBaixa(d),pd=!pg&&!bx&&((d.payload||{}).f||{}).pgSit==="Pendente";return'<div class="osli" data-osl="'+d.id+'"><div class="on">'+pad(d.num,4)+'</div><div class="oc"><b>'+esc(d.cliNome||"")+"</b><span>"+br(String(((d.payload||{}).f||{}).data||d.data||""))+(d.svc&&d.svc.length?" · "+esc(d.svc.join(", ")):"")+'</span></div><div class="ov">R$ '+fmt(d.total||0)+'<small class="'+(pg?"st-pg":pd?"st-pd":bx?"st-pd":"st-rs")+'">'+(pg?"Paga":pd?"Pendente":bx?"Não recebida":"Gerada")+"</small></div></div>"}).join("");
   box.innerHTML=h||'<p class="hint" style="margin:6px 0">'+(qv?"Nenhuma OS encontrada.":"Nenhuma OS ainda. Toque em + Nova OS.")+"</p>"}
 function q0(sel){const e=document.querySelector(sel);return e?e.value.trim():""}
 function osSetView(v){osView=v;$("#pg-os").classList.toggle("oslist",v==="list");if(tab==="os"){$(".dock").hidden=v==="list";$("#hdrNum").hidden=v==="list";$("#btnNew").hidden=v==="list"}if(v==="list"){osListRender();window.scrollTo(0,0)}}
@@ -4021,14 +4042,16 @@ function osDone(d){return d.type==="os"&&!!d.payload}
 function osSit(d){const f=(d.payload||{}).f||{};return f.pgSit||d.status||""}
 function osPago(d){if(d.type!=="os"||!d.payload)return false;const s=osSit(d);return s==="Pago"||(s===""&&!!d.payload.sigCli)}
 function osYM(d){const f=(d.payload||{}).f||{};return String((osSit(d)==="Pago"&&f.pgEm)||f.data||d.data||"").slice(0,7)}
-function osAReceber(){return docs.filter(d=>d.type==="os"&&d.payload&&!osPago(d)).sort((a,b)=>(a.data||"").localeCompare(b.data||"")||((a.num||0)-(b.num||0)))}
+function osBaixa(d){return!!(d&&d.payload&&d.payload.baixa)}
+function osCompYM(d){return String(((d.payload||{}).f||{}).data||d.data||"").slice(0,7)}
+function osAReceber(){return docs.filter(d=>d.type==="os"&&d.payload&&!osPago(d)&&!osBaixa(d)).sort((a,b)=>(a.data||"").localeCompare(b.data||"")||((a.num||0)-(b.num||0)))}
 function finOS(d){const P=d.payload||{},f=P.f||{},mg=margem();let custo=0,mk=0,mat=0,est=false;
   let srv=0;(P.mats||[]).forEach(m=>{const q=Number(m.qtd)||0,p=Number(m.preco)||0;if(m.tipo==="serv"){srv+=p*q;return}let c=m.custo;
     if(c==null||c===""){const cm=findMat(m.nome);if(cm&&matCusto(cm))c=matCusto(cm);else{c=p/(1+mg/100);est=true}}
     c=Number(c)||0;custo+=c*q;mk+=(p-c)*q;mat+=p*q});
   const mo=r2(parseMoney(f.valor)+srv),dsc=r2(parseMoney(f.descVal)+parseMoney(f.credUsado)),liq=r2(mat+mo-dsc);const pi=payInfo(f,liq);
   return{id:d.id,num:d.num,data:f.data||d.data,cliente:f.cliNome||d.cliNome,pg:f.pgSit||"",pgto:f.pgto||"",svc:(P.svc||[]).join(", "),bruto:liq,desc:dsc,custo:r2(custo),markup:r2(mk),mo:r2(mo),taxa:pi.fee,juros:pi.acres,din:pi.din,est}}
-function finMonthBase(ym){const os=docs.filter(d=>osPago(d)&&osYM(d)===ym).map(finOS).sort((a,b)=>(a.data||"").localeCompare(b.data||"")||(a.num-b.num));
+function finMonthBase(ym){const os=docs.filter(d=>d.type==="os"&&d.payload&&osCompYM(d)===ym).map(finOS).sort((a,b)=>(a.data||"").localeCompare(b.data||"")||(a.num-b.num));
   let bruto=0,custo=0,markup=0;os.forEach(o=>{bruto+=o.bruto;custo+=o.custo;markup+=o.markup});
   const base=bruto-custo-markup,terco=r2(base/3);
   return{id:ym,mes:ym,margem:margem(),os,bruto:r2(bruto),custo:r2(custo),markup:r2(markup),base:r2(base),terco,boreal:r2(terco+markup),manut:terco,lucro:terco,
@@ -4047,35 +4070,40 @@ function mesVal(k,ym){if(k==="dep"&&depAutoOn(ym))return depBens(ym);const M=fin
 function fixPaused(x,ym){return(x.pausas||[]).some(p=>ym>=p[0]&&(!p[1]||ym<=p[1]))}
 function fixasMes(ym){return finCfg().fixas.filter(x=>(x.ini||"0000-00")<=ym&&(!x.fim||ym<=x.fim)&&!(x.skip&&x.skip[ym])&&!fixPaused(x,ym)).map(x=>Object.assign({},x,{v:r2(Number(x.aj&&x.aj[ym]!=null?x.aj[ym]:x.valor)||0)}))}
 function lancN(x){return Object.assign({},x,{tipo:x.tipo||"empresa",pago:x.pago||"conta",fonte:x.fonte||"boreal",cat:x.cat||(x.tipo?"Outros":"Outros (antigo)"),valor:r2(Number(x.valor)||0)})}
-function lancMes(ym){return saidas.filter(x=>String(x.data||"").slice(0,7)===ym).map(lancN).sort((a,b)=>(a.data||"").localeCompare(b.data||""))}
-function finYMs(upTo){const st=new Set();docs.filter(osPago).forEach(d=>st.add(osYM(d)));saidas.forEach(x=>st.add(String(x.data||"").slice(0,7)));notas.forEach(n=>{st.add(String(n.data||"").slice(0,7));if(n.venc)st.add(String(n.venc).slice(0,7))});((cfg.estq&&cfg.estq.sai)||[]).forEach(a=>st.add(String(a.data||"").slice(0,7)));
+function recCashYM(x){return x.pago==="rec"?(x.recEm?String(x.recEm).slice(0,7):""):String(x.data||"").slice(0,7)}
+function recMes(ym){return saidas.filter(x=>x.tipo==="receita"&&String(x.data||"").slice(0,7)===ym)}
+function lancMes(ym){return saidas.filter(x=>x.tipo!=="receita"&&String(x.data||"").slice(0,7)===ym).map(lancN).sort((a,b)=>(a.data||"").localeCompare(b.data||""))}
+function finYMs(upTo){const st=new Set();saidas.forEach(x=>{if(x.tipo==="receita"&&x.recEm)st.add(String(x.recEm).slice(0,7))});docs.filter(osPago).forEach(d=>st.add(osYM(d)));docs.forEach(d=>{if(d.type==="os"&&d.payload){st.add(osCompYM(d));if(d.payload.baixa)st.add(String(d.payload.baixa.data||"").slice(0,7))}});saidas.forEach(x=>st.add(String(x.data||"").slice(0,7)));notas.forEach(n=>{st.add(String(n.data||"").slice(0,7));if(n.venc)st.add(String(n.venc).slice(0,7))});((cfg.estq&&cfg.estq.sai)||[]).forEach(a=>st.add(String(a.data||"").slice(0,7)));
   Object.keys(finCfg().mes).forEach(m=>st.add(m));finCfg().fixas.forEach(f=>{if(f.ini)st.add(f.ini)});
   {const B=cfg.bal||{};(B.apos||[]).forEach(a=>st.add(String(a.data||"").slice(0,7)));(B.bens||[]).forEach(b=>{if(bemCashOut(b))st.add(String(b.data||"").slice(0,7))});(B.divs||[]).forEach(d=>{if(d.dest==="conta"||d.dest==="din")st.add(String(d.data||"").slice(0,7));if(divAuto(d))st.add(d.ini||"");(d.ant||[]).forEach(a=>st.add(String(a.data||"").slice(0,7)))});(B.bens||[]).forEach(b=>{if(b.venda)st.add(String(b.venda.data||"").slice(0,7))});(B.apls||[]).concat(B.ajs||[]).forEach(a=>st.add(String(a.data||"").slice(0,7)))}
   const l=[...st].filter(m=>/^\d{4}-\d{2}$/.test(m)&&m<=upTo).sort();const out=[];let m=l.length?l[0]:upTo;let g=0;while(m<=upTo&&g<600){out.push(m);m=ymShift(m,1);g++}return out.length?out:[upTo]}
 function notaCashMes(ym){let c=0,d=0;notas.forEach(n=>{if(n.semNota||n.inicial)return;const pg=n.pg||"conta";if(pg==="parc")return;const dt=pg==="prazo"?(n.venc||n.data):n.data;if(String(dt||"").slice(0,7)!==ym)return;const v=Number(n.valor)||0;if(pg==="din")d+=v;else c+=v});return{c:r2(c),d:r2(d)}}
-function dreMes(ym){const os=docs.filter(d=>osPago(d)&&osYM(d)===ym).map(finOS).sort((a,b)=>(a.data||"").localeCompare(b.data||"")||(a.num-b.num));
+function dreMes(ym){const os=docs.filter(d=>d.type==="os"&&d.payload&&osCompYM(d)===ym).map(finOS).sort((a,b)=>(a.data||"").localeCompare(b.data||"")||(a.num-b.num)),osP=docs.filter(d=>osPago(d)&&osYM(d)===ym).map(finOS),
+    pcli=r2(docs.filter(d=>d.type==="os"&&d.payload&&d.payload.baixa&&String(d.payload.baixa.data||"").slice(0,7)===ym).reduce((t,d)=>t+(Number(d.payload.baixa.valor)||0),0));
+  os.forEach(o=>{const d=docs.find(x=>x.id===o.id);o.pago=osPago(d);o.baixa=osBaixa(d)});
   const L=lancMes(ym),NM=notas.filter(n=>String(n.data||"").slice(0,7)===ym),nv=n=>Number(n.valor)||0,sN=a=>r2(a.reduce((t,n)=>t+nv(n),0));
   const NC=notaCashMes(ym),nf=r2(NC.c+NC.d),consM=r2(docs.filter(d=>d.type==="os"&&d.payload&&d.payload.estq&&String(((d.payload.f||{}).data)||d.data||"").slice(0,7)===ym).reduce((t,d)=>t+consCost(d),0)),matN=r2(sN(NM.filter(n=>n.osId))+consM),nfEmp=sN(NM.filter(n=>!n.osId&&!n.semNota&&!(Array.isArray(n.itens)&&n.itens.length)));
   const sum=(arr,f)=>r2(arr.reduce((t,x)=>t+f(x),0));
   const FXA=fixasMes(ym),FX=FXA.filter(x=>!x.tipo);
-  const rb=sum(os,o=>o.bruto+o.desc+(o.juros||0)),jur=sum(os,o=>o.juros||0),desc=sum(os,o=>o.desc),das=r2(mesVal("das",ym)+sum(FXA.filter(x=>x.tipo==="das"),x=>x.v));
-  const mat=matN,tx=sum(os,o=>o.taxa),gs=sum(L.filter(x=>x.tipo==="servico"&&x.fonte==="boreal"),x=>x.valor),rl=r2(rb-jur-tx-desc-das),lb=r2(rl-mat-gs);
+  const rb=r2(sum(os,o=>o.bruto+o.desc)+sum(osP,o=>o.juros||0)),jur=sum(osP,o=>o.juros||0),desc=sum(os,o=>o.desc),das=r2(mesVal("das",ym)+sum(FXA.filter(x=>x.tipo==="das"),x=>x.v));
+  const mat=matN,tx=sum(osP,o=>o.taxa),gs=sum(L.filter(x=>x.tipo==="servico"&&x.fonte==="boreal"),x=>x.valor),rl=r2(rb-jur-tx-desc-das),lb=r2(rl-mat-gs);
   const fx=sum(FX,x=>x.v),BF0=balFlows(ym),estP=BF0.estP,outras=r2(sum(L.filter(x=>x.tipo==="empresa"&&x.fonte==="boreal"),x=>x.valor)+nfEmp+estP),dep=mesVal("dep",ym),pro=r2(mesVal("pro",ym)+sum(FXA.filter(x=>x.tipo==="pro"),x=>x.v));
-  const jurE=BF0.jur,vgp=BF0.vgp,vmat=BF0.vmat,res=r2(lb-fx-outras-jurE-dep-pro),rend=mesVal("rend",ym),luc=r2(res+rend+vgp+vmat);
+  const jurE=BF0.jur,vgp=BF0.vgp,vmat=BF0.vmat,res=r2(lb-fx-outras-pcli-jurE-dep-pro),rend=mesVal("rend",ym),orc=r2(sum(recMes(ym),x=>Number(x.valor)||0)),luc=r2(res+rend+vgp+vmat+orc);
+  let rcxC=0,rcxD=0;saidas.forEach(x=>{if(x.tipo!=="receita"||recCashYM(x)!==ym)return;const v=Number(x.valor)||0,to=x.pago==="rec"?(x.recPara||"conta"):x.pago;if(to==="din")rcxD+=v;else rcxC+=v});
   os.forEach(o=>{o.custo=r2(sN(notas.filter(n=>n.osId===o.id))+consCost(docs.find(d=>d.id===o.id)));o.gastos=sum(L.filter(x=>x.tipo==="servico"&&x.osId===o.id),x=>x.valor);o.lucro=r2(o.bruto-o.custo-o.taxa-o.gastos)});
-  let inC=0,inD=0,outC=0,outD=0;os.forEach(o=>{const v=r2(o.bruto-o.taxa),dn=Math.min(v,o.din||0);inD+=dn;inC+=r2(v-dn)});
+  let inC=0,inD=0,outC=0,outD=0;osP.forEach(o=>{const v=r2(o.bruto-o.taxa),dn=Math.min(v,o.din||0);inD+=dn;inC+=r2(v-dn)});
   L.forEach(x=>{if(x.tipo==="mov"){if(x.de==="din"){outD+=x.valor;inC+=x.valor}else{outC+=x.valor;inD+=x.valor}}else if(x.pago==="din")outD+=x.valor;else outC+=x.valor});
-  outC+=NC.c+das+pro+fx;outD+=NC.d;inC+=rend;const BF=balFlows(ym);inC+=BF.inC;inD+=BF.inD;outC+=BF.outC;outD+=BF.outD;
+  outC+=NC.c+das+pro+fx;outD+=NC.d;inC+=rend+rcxC;inD+=rcxD;const BF=balFlows(ym);inC+=BF.inC;inD+=BF.inD;outC+=BF.outC;outD+=BF.outD;
   const usoGar=sum(L.filter(x=>x.tipo!=="mov"&&x.fonte==="gar"),x=>x.valor),usoDep=sum(L.filter(x=>x.tipo!=="mov"&&x.fonte==="dep"),x=>x.valor);
   const bSai=sum(L.filter(x=>x.tipo!=="mov"&&x.fonte==="boreal"),x=>x.valor);
-  return{id:ym,mes:ym,v:2,margem:margem(),os,L,nf,FX,markup:sum(os,o=>o.markup),usoGar,usoDep,bSai,recebido:sum(os,o=>o.bruto-o.taxa),
-    bf:BF,dre:{rb,jur,desc,das,rl,mat,tx,gs,lb,fx,outras,estP,vmat,jurE,dep,pro,res,rend,vgp,luc,margem:rb?Math.round(luc/rb*100):0},
+  return{id:ym,mes:ym,v:2,margem:margem(),os,L,nf,FX,markup:sum(osP,o=>o.markup),usoGar,usoDep,bSai,recebido:sum(osP,o=>o.bruto-o.taxa),osP,recCx:r2(rcxC+rcxD),
+    bf:BF,dre:{rb,jur,desc,das,rl,mat,tx,gs,lb,fx,outras,pcli,orc,estP,vmat,jurE,dep,pro,res,rend,vgp,luc,margem:rb?Math.round(luc/rb*100):0},
     flow:{inC:r2(inC),inD:r2(inD),outC:r2(outC),outD:r2(outD)},est:false,nfEmp,matN,bruto:rb,lucro:luc}}
 function caixaAte(ym){let conta=0,din=0,gar=0,dep=0,bor=0,last=null;
   for(const m of finYMs(ym)){const r=dreMes(m),T=tetoAt(m);let lib=0;if(gar>T.gar){lib+=r2(gar-T.gar);gar=T.gar}if(dep>T.dep){lib+=r2(dep-T.dep);dep=T.dep}lib=r2(lib);
     const gIn=r2(Math.min(r.markup,Math.max(0,T.gar-gar))),dIn=r2(Math.min(r.dre.dep,Math.max(0,T.dep-dep)));
     conta=r2(conta+r.flow.inC-r.flow.outC);din=r2(din+r.flow.inD-r.flow.outD);gar=r2(gar+gIn-r.usoGar);dep=r2(dep+dIn-r.usoDep);
-    const bIn=r2(lib+r.recebido+r.dre.rend-gIn+(r.bf?r.bf.bIn:0)),bOut=r2(r.bSai+r.nf+r.dre.das+r.dre.pro+r.dre.fx+dIn+(r.bf?r.bf.bOut:0));bor=r2(bor+bIn-bOut);
+    const bIn=r2(lib+r.recebido+(r.recCx||0)+r.dre.rend-gIn+(r.bf?r.bf.bIn:0)),bOut=r2(r.bSai+r.nf+r.dre.das+r.dre.pro+r.dre.fx+dIn+(r.bf?r.bf.bOut:0));bor=r2(bor+bIn-bOut);
     last={m,gIn,dIn,bIn,bOut,usoGar:r.usoGar,usoDep:r.usoDep,rend:r.dre.rend}}
   if(!last||last.m!==ym)last={m:ym,gIn:0,dIn:0,bIn:0,bOut:0,usoGar:0,usoDep:0,rend:0};
   return{conta,din,total:r2(conta+din),gar,dep,bor,env:r2(gar+dep+bor),mes:last}}
@@ -4093,8 +4121,8 @@ function renderFin(){try{renderArec();renderOsExtra()}catch(e){console.warn(e)}
   $("#finMes").textContent=ymLabel(finYM);$("#finNext").disabled=finYM>=cur;
   $("#finSub").textContent=(finYM===cur?"Mês em andamento · ":"")+"de 01/"+finYM.slice(5)+" a "+ymLast(finYM)+"/"+finYM.slice(5)+"/"+finYM.slice(0,4)+" · "+r.os.length+" OS paga"+(r.os.length===1?"":"s");
   $("#cxTitle").textContent=finYM===cur?"💰 Caixa agora":"💰 Caixa no fim de "+ymLabel(finYM).toLowerCase();
-  try{const dsp=x=>r2(x.rb+x.rend+x.vgp+(x.vmat||0)-x.luc),cmp=(a,b,good)=>{if(!b&&!a)return"";if(!b)return'<small class="'+(good?"up":"dn")+'">novo este mês</small>';const pc=Math.round((a-b)/Math.abs(b)*100);if(!pc)return'<small style="color:var(--muted)">igual ao mês anterior</small>';const ok=(pc>0)===good;return'<small class="'+(ok?"up":"dn")+'">'+(pc>0?"⬆️ ":"⬇️ ")+Math.abs(pc)+"% vs "+MESES[+ymShift(finYM,-1).slice(5)-1].toLowerCase().slice(0,3)+"</small>"};
-    $("#finResumo").innerHTML='<div class="fres"><div><span>Receita</span><b>'+mRb(D.rb)+"</b>"+cmp(D.rb,P.rb,true)+'</div><div><span>Despesas</span><b>'+mRb(dsp(D))+"</b>"+cmp(dsp(D),dsp(P),false)+'</div><div class="luc'+(D.luc<0?" neg":"")+'"><span>Lucro</span><b>'+mRb(D.luc)+"</b>"+cmp(D.luc,P.luc,true)+"</div></div>"}catch(e){console.warn(e)}
+  try{const dsp=x=>r2(x.rb+x.rend+x.vgp+(x.vmat||0)+(x.orc||0)-x.luc),rcv=x=>r2(x.rb+(x.orc||0)),cmp=(a,b,good)=>{if(!b&&!a)return"";if(!b)return'<small class="'+(good?"up":"dn")+'">novo este mês</small>';const pc=Math.round((a-b)/Math.abs(b)*100);if(!pc)return'<small style="color:var(--muted)">igual ao mês anterior</small>';const ok=(pc>0)===good;return'<small class="'+(ok?"up":"dn")+'">'+(pc>0?"⬆️ ":"⬇️ ")+Math.abs(pc)+"% vs "+MESES[+ymShift(finYM,-1).slice(5)-1].toLowerCase().slice(0,3)+"</small>"};
+    $("#finResumo").innerHTML='<div class="fres"><div><span>Receita</span><b>'+mRb(rcv(D))+"</b>"+cmp(rcv(D),rcv(P),true)+'</div><div><span>Despesas</span><b>'+mRb(dsp(D))+"</b>"+cmp(dsp(D),dsp(P),false)+'</div><div class="luc'+(D.luc<0?" neg":"")+'"><span>Lucro</span><b>'+mRb(D.luc)+"</b>"+cmp(D.luc,P.luc,true)+"</div></div>"}catch(e){console.warn(e)}
   const mR=v=>(v<0?"− R$ ":"R$ ")+fmt(Math.abs(v));const neg=v=>v<0?' style="color:#B42318"':"";
   const bar=(v,t)=>'<div class="bar"><i style="width:'+Math.max(0,Math.min(100,Math.round(v/t*100)))+'%"></i></div><span class="ln">'+(v>=t?"✓ Teto atingido":Math.max(0,Math.round(v/t*100))+"% do teto de R$ "+fmt(t).replace(",00",""))+"</span>";
   const conf=finCfg().confer;let ch="";
@@ -4110,16 +4138,16 @@ function renderFin(){try{renderArec();renderOsExtra()}catch(e){console.warn(e)}
     '<div><span>🏢 Caixa Boreal (livre)</span><b'+neg(K.bor)+'>'+mR(K.bor)+'<small>saldo</small></b><span class="ln"><span class="in">+ R$ '+fmt(M.bIn)+' entrou</span> · <span class="out">− R$ '+fmt(M.bOut)+" saiu</span></span>"+(M.rend?'<span class="ln">inclui R$ '+fmt(M.rend)+" de rendimento</span>":"")+"</div></div>"+ch;
   const row=(l,v,c,cmp)=>'<div class="'+(c||"")+'"><span>'+l+(cmp!=null&&cmp!==undefined?"<small>"+(cmp>0?"+":"")+cmp+"% vs mês anterior</small>":"")+'</span><span class="'+(c?"":v<0?"neg":"")+'">'+(v<0?"− R$ "+fmt(-v):"R$ "+fmt(v))+"</span></div>";
   const lineN=(l,v)=>v?row(l,-v):"";
-  $("#finDre").innerHTML='<div class="dre">'+row("Receita bruta (o que os clientes pagaram)",D.rb,"",pct(D.rb,P.rb))+(D.jur+D.tx?row("− Taxa da maquininha"+(D.jur&&D.tx?"<small>R$ "+fmt(D.jur)+" paga pelo cliente · R$ "+fmt(D.tx)+" paga por você</small>":D.jur?"<small>paga pelo cliente</small>":"<small>paga por você</small>"),-r2(D.jur+D.tx)):"")+lineN("− Descontos de indicação",D.desc)+row("− DAS (MEI)",-D.das)+row("= Receita líquida <small>o que entrou de verdade</small>",D.rl,"sub")+
+  $("#finDre").innerHTML='<div class="dre">'+row("Receita bruta (OS do mês, pagas ou a receber)",D.rb,"",pct(D.rb,P.rb))+(D.jur+D.tx?row("− Taxa da maquininha"+(D.jur&&D.tx?"<small>R$ "+fmt(D.jur)+" paga pelo cliente · R$ "+fmt(D.tx)+" paga por você</small>":D.jur?"<small>paga pelo cliente</small>":"<small>paga por você</small>"),-r2(D.jur+D.tx)):"")+lineN("− Descontos de indicação",D.desc)+row("− DAS (MEI)",-D.das)+row("= Receita líquida <small>depois de taxas, descontos e impostos</small>",D.rl,"sub")+
     row("− Materiais (preço de custo)",-D.mat)+(D.gs?row("− Despesas das OS",-D.gs):"")+row("= Lucro bruto",D.lb,"sub")+
-    row("− Despesas recorrentes",-D.fx)+lineN("− Outras despesas da empresa",D.outras)+(D.jurE?row("− Juros de empréstimos",-D.jurE):"")+row("− Depreciação",-D.dep)+row("− Pró-labore",-D.pro)+row("= Resultado do trabalho",D.res,"sub")+
-    row("+ Rendimentos financeiros",D.rend)+(D.vgp?row(D.vgp>0?"+ Ganho na venda de bens":"− Perda na venda de bens",D.vgp):"")+(D.vmat?row(D.vmat>0?"+ Lucro na venda/devolução de material":"− Perda na venda/devolução de material",D.vmat):"")+'<div class="fin'+(D.luc<0?" bad":"")+'"><span>= Lucro líquido · margem '+D.margem+"%"+(pct(D.luc,P.luc)!=null&&P.luc?"<small>"+(pct(D.luc,P.luc)>0?"+":"")+pct(D.luc,P.luc)+"% vs mês anterior</small>":"")+'</span><span>'+(D.luc<0?"− R$ "+fmt(-D.luc):"R$ "+fmt(D.luc))+"</span></div></div>"+
+    row("− Despesas recorrentes",-D.fx)+lineN("− Outras despesas da empresa",D.outras)+(D.pcli?row("− Perda com clientes (não recebido)",-D.pcli):"")+(D.jurE?row("− Juros de empréstimos",-D.jurE):"")+row("− Depreciação",-D.dep)+row("− Pró-labore",-D.pro)+row("= Resultado do trabalho",D.res,"sub")+
+    row("+ Rendimentos financeiros",D.rend)+(D.orc?row("+ Outras receitas",D.orc):"")+(D.vgp?row(D.vgp>0?"+ Ganho na venda de bens":"− Perda na venda de bens",D.vgp):"")+(D.vmat?row(D.vmat>0?"+ Lucro na venda/devolução de material":"− Perda na venda/devolução de material",D.vmat):"")+'<div class="fin'+(D.luc<0?" bad":"")+'"><span>= Lucro líquido · margem '+D.margem+"%"+(pct(D.luc,P.luc)!=null&&P.luc?"<small>"+(pct(D.luc,P.luc)>0?"+":"")+pct(D.luc,P.luc)+"% vs mês anterior</small>":"")+'</span><span>'+(D.luc<0?"− R$ "+fmt(-D.luc):"R$ "+fmt(D.luc))+"</span></div></div>"+
     '<p class="hint" style="margin-top:8px">Acumulado de '+finYM.slice(0,4)+": receita "+mR(r.ano.rb)+" · lucro líquido "+mR(r.ano.luc)+(r.est?" · * algumas OS têm material sem custo cadastrado (custo estimado).":"")+"</p>";
   const hs=[];for(let i=5;i>=0;i--){const m=ymShift(finYM,-i);hs.push([m,dreMes(m).dre])}const mx=Math.max(1,...hs.map(h=>h[1].rb));
   $("#finHist").innerHTML='<div class="cxl">Últimos 6 meses · receita (azul) e lucro líquido (verde)</div><div class="hist">'+hs.map(([m,x])=>'<div><span>'+MESES[+m.slice(5)-1].slice(0,3)+"/"+m.slice(2,4)+'</span><div class="hb"><i style="width:'+Math.round(x.rb/mx*100)+'%"></i><em style="width:'+Math.max(0,Math.round(x.luc/mx*100))+'%"></em></div><span style="text-align:right'+(x.luc<0?";color:#B42318":"")+'">'+(x.luc<0?"− R$ ":"R$ ")+fmt(Math.abs(x.luc))+"</span></div>").join("")+"</div>";
   $("#finOsList").innerHTML=r.os.length?'<div class="fwrap"><table class="ftable"><thead><tr><th>Nº</th><th>Cliente</th><th class="n">Entrou</th><th class="n hm">Custos</th><th class="n">Lucro</th></tr></thead><tbody>'+
-    r.os.slice().sort((a,b)=>b.lucro-a.lucro).map(o=>'<tr><td><b>'+pad(o.num,4)+'</b></td><td>'+esc(o.cliente)+'<br><small style="color:var(--muted)">'+br(o.data).slice(0,5)+" · "+esc(o.svc||"")+'</small></td><td class="n">R$ '+fmt(o.bruto)+'</td><td class="n hm">R$ '+fmt(r2(o.custo+o.taxa+o.gastos))+(o.est?"*":"")+'<br><small style="color:var(--muted)">mat. '+fmt(o.custo)+(o.taxa?" · taxa "+fmt(o.taxa):"")+(o.gastos?" · gastos "+fmt(o.gastos):"")+'</small></td><td class="n"><b'+(o.lucro<0?' style="color:#B42318"':"")+'>R$ '+fmt(o.lucro)+"</b></td></tr>").join("")+"</tbody></table></div>"
-    :'<div class="empty" style="padding:24px"><b>Nenhuma OS concluída neste mês</b>Quando o cliente assina a OS e você gera o PDF, ela entra aqui.</div>';
+    r.os.slice().sort((a,b)=>b.lucro-a.lucro).map(o=>'<tr><td><b>'+pad(o.num,4)+'</b></td><td>'+esc(o.cliente)+'<br><small style="color:var(--muted)">'+br(o.data).slice(0,5)+" · "+esc(o.svc||"")+(o.baixa?' · <b style="color:#B42318">não recebida</b>':o.pago?"":' · <b style="color:#8A5800">a receber</b>')+'</small></td><td class="n">R$ '+fmt(o.bruto)+'</td><td class="n hm">R$ '+fmt(r2(o.custo+o.taxa+o.gastos))+(o.est?"*":"")+'<br><small style="color:var(--muted)">mat. '+fmt(o.custo)+(o.taxa?" · taxa "+fmt(o.taxa):"")+(o.gastos?" · gastos "+fmt(o.gastos):"")+'</small></td><td class="n"><b'+(o.lucro<0?' style="color:#B42318"':"")+'>R$ '+fmt(o.lucro)+"</b></td></tr>").join("")+"</tbody></table></div>"
+    :'<div class="empty" style="padding:24px"><b>Nenhuma OS neste mês</b>Toda OS gerada entra aqui no mês do serviço, paga ou a receber.</div>';
   renderNotas();renderLanc(r);renderAjustes();renderFixas();
   const reps=fechs.slice().sort((a,b)=>b.id.localeCompare(a.id));
   $("#finReps").innerHTML=reps.length?reps.map(f=>{const stale=finSig(finMonth(f.id))!==finSig(f);const parcial=f.parcial&&f.id>=cur;
@@ -4272,10 +4300,10 @@ async function renderFinPDF2(r){
   const d=new Doc(meta),D=r.dre,K=r.caixa||{},M=K.mes||{};
   const money=v=>(v<0?"− R$ ":"R$ ")+fmt(Math.abs(v));
   d.section("Resultado do mês (DRE)");
-  const rows=[["Receita bruta (o que os clientes pagaram)",D.rb],["− Taxa da maquininha"+(D.jur&&D.tx?" (cliente R$ "+fmt(D.jur)+" · Boreal R$ "+fmt(D.tx)+")":D.jur?" (paga pelo cliente)":D.tx?" (paga pela Boreal)":""),-r2(D.jur+D.tx)],["− Descontos de indicação",-D.desc],["− DAS (MEI)",-D.das],["= Receita líquida (o que entrou de verdade)",D.rl,"sub"],
+  const rows=[["Receita bruta (OS do mês, pagas ou a receber)",D.rb],["− Taxa da maquininha"+(D.jur&&D.tx?" (cliente R$ "+fmt(D.jur)+" · Boreal R$ "+fmt(D.tx)+")":D.jur?" (paga pelo cliente)":D.tx?" (paga pela Boreal)":""),-r2(D.jur+D.tx)],["− Descontos de indicação",-D.desc],["− DAS (MEI)",-D.das],["= Receita líquida (o que entrou de verdade)",D.rl,"sub"],
     ["− Materiais (preço de custo)",-D.mat],["− Despesas das OS",-D.gs],["= Lucro bruto",D.lb,"sub"],
-    ["− Despesas recorrentes",-D.fx],["− Outras despesas da empresa",-D.outras]].concat(D.jurE?[["− Juros de empréstimos",-D.jurE]]:[],[["− Depreciação",-D.dep],["− Pró-labore",-D.pro],["= Resultado do trabalho",D.res,"sub"],
-    ["+ Rendimentos financeiros",D.rend]].concat(D.vgp?[[D.vgp>0?"+ Ganho na venda de bens":"− Perda na venda de bens",D.vgp]]:[],D.vmat?[[D.vmat>0?"+ Lucro na venda/devolução de material":"− Perda na venda/devolução de material",D.vmat]]:[],[["= Lucro líquido · margem "+D.margem+"%",D.luc,"fin"]]));
+    ["− Despesas recorrentes",-D.fx],["− Outras despesas da empresa",-D.outras]].concat(D.pcli?[["− Perda com clientes (não recebido)",-D.pcli]]:[]).concat(D.jurE?[["− Juros de empréstimos",-D.jurE]]:[],[["− Depreciação",-D.dep],["− Pró-labore",-D.pro],["= Resultado do trabalho",D.res,"sub"],
+    ["+ Rendimentos financeiros",D.rend]].concat(D.orc?[["+ Outras receitas",D.orc]]:[],D.vgp?[[D.vgp>0?"+ Ganho na venda de bens":"− Perda na venda de bens",D.vgp]]:[],D.vmat?[[D.vmat>0?"+ Lucro na venda/devolução de material":"− Perda na venda/devolução de material",D.vmat]]:[],[["= Lucro líquido · margem "+D.margem+"%",D.luc,"fin"]]));
   rows.forEach(([l,v,k])=>{const h=k?50:42;d.ensure(h);if(k){d.g.fillStyle=k==="fin"?(v<0?"#FDECEC":"#E7F6EE"):C.ice;d.rr(MX,d.y,CW,h-6,8);d.g.fill()}
     const col=k==="fin"?(v<0?"#B42318":"#0E6B3F"):k?C.navy:(v<0?"#B42318":C.text);
     d.text(l,MX+16,d.y+(k?12:9),k?"800":"500",k==="fin"?22:20,k?col:C.text);d.text(money(v),PW-MX-16,d.y+(k?12:9),k?"800":"600",k==="fin"?22:20,col,"right");
@@ -4701,7 +4729,7 @@ function estAt(ym){const E=balCfg().est,ks=Object.keys(E).filter(m=>m<=ym&&E[m]!
 function divAntK(d,ym){return(d.ant||[]).filter(a=>!ym||String(a.data||"").slice(0,7)<=ym).reduce((t,a)=>t+(Number(a.k)||0),0)}
 function divPrinP(d){const n=Math.max(1,Number(d.n)||1),pr=Number(d.prin)||0,tot=(Number(d.parc)||0)*n;return pr>0&&tot>pr?pr/n:(Number(d.parc)||0)}
 function divAt(d,ym){const n0=Math.max(1,Number(d.n)||1),kA=divAntK(d,ym),n=Math.max(0,n0-kA),p=divPrinP(d);if(d.data&&String(d.data).slice(0,7)>ym)return{c:0,l:0,pagas:0,n:n0,rest:n0};let c=0,l=0,pagas=0;for(let k=0;k<n;k++){const due=ymShift(d.ini||ymNow(),k);if(due<=ym)pagas++;else if(ymN(due)-ymN(ym)<=12)c++;else l++}return{c:r2(c*p),l:r2(l*p),pagas:pagas+kA,n:n0,rest:n-pagas}}
-function aRecAt(ym){return r2(docs.filter(d=>d.type==="os"&&d.payload&&String((d.payload.f||{}).data||d.data||"").slice(0,7)<=ym&&!(osPago(d)&&osYM(d)<=ym)).reduce((t,d)=>t+(d.total||0),0))}
+function aRecAt(ym){const end=ym+"-31",rv=saidas.filter(x=>x.tipo==="receita"&&x.pago==="rec"&&(x.data||"")<=end&&!(x.recEm&&String(x.recEm).slice(0,7)<=ym)).reduce((t,x)=>t+(Number(x.valor)||0),0);return r2(rv+docs.filter(d=>d.type==="os"&&d.payload&&String((d.payload.f||{}).data||d.data||"").slice(0,7)<=ym&&!(osPago(d)&&osYM(d)<=ym)&&!(d.payload.baixa&&String(d.payload.baixa.data||"").slice(0,7)<=ym)).reduce((t,d)=>t+(d.total||0),0))}
 function divJurP(d){const n=Math.max(1,Number(d.n)||1),tot=r2((Number(d.parc)||0)*n),pr=Number(d.prin)||0;return pr>0&&tot>pr?r2((tot-pr)/n):0}
 function divAuto(d){return d.paga==="conta"||d.paga==="din"}
 function bemCashOut(b){return b.orig==="conta"||b.orig==="din"?{de:b.orig,v:Number(b.valor)||0}:b.orig==="fin"&&Number(b.ent)>0?{de:b.entDe||"conta",v:Number(b.ent)||0}:null}
@@ -4812,7 +4840,7 @@ function renderBalDisp(r){const K=r.K,disp=r2(K.conta+K.din-K.gar-K.dep),P=balPa
   $("#balDispSub").textContent=cur?"hoje":"no fim de "+ymLabel(r.ym).toLowerCase();
   $("#balDisp").innerHTML=row("🏦 Banco",K.conta)+row("+ 💵 Dinheiro vivo (caixa)",K.din)+row("− 🛡 Reserva de garantia",-K.gar)+row("− 🔧 Reserva de depreciação",-K.dep)+
     '<div class="disp'+(disp<0?" bad":"")+'"><span>= Disponível '+(cur?"agora":"")+"</span><span>"+mRb(disp)+"</span></div>"+
-    row("📥 A receber",r.rec,"ind","OS pendentes: entra quando o cliente pagar")+row("💰 Aplicações",r.apl,"ind","pode resgatar se precisar")+
+    row("📥 A receber",r.rec,"ind","OS e outras receitas pendentes: entra quando receber")+row("💰 Aplicações",r.apl,"ind","pode resgatar se precisar")+
     row("📅 Contas fixas e parcelas do mês",-r2(P.fx+P.auto),"ind","já descontadas do banco acima · fixas "+mRb(P.fx)+" · parcelas "+mRb(P.auto))+
     (P.man?row("⏳ A pagar até o fim do mês",-P.man,"ind","dívidas que você lança à mão · se já lançou no Financeiro, desconsidere"):"")+
     '<div class="sub"><span>= Sobra prevista no fim do mês<small>disponível + a receber'+(P.man?" − a pagar":"")+"</small></span><span"+(sobra<0?' style="color:#B42318"':"")+">"+mRb(sobra)+"</span></div>";
@@ -5169,21 +5197,25 @@ $("#rcOk").onclick=async()=>{const d=rcDoc;if(!d)return;const fu=rcPay.get(),pi=
   toast("Pagamento registrado: a OS Nº "+pad(d.num,4)+" entrou no financeiro")};
 /* OS a receber */
 function cliTelOf(d){const f=(d.payload||{}).f||{};return f.cliTel||((clients.find(c=>c.key===d.cli)||{}).cliTel)||""}
-function renderArec(){const box=$("#arecList");if(!box)return;const L=osAReceber(),tot=r2(L.reduce((t,d)=>t+(d.total||0),0));
-  $("#arecTot").textContent=L.length?"R$ "+fmt(tot):"";
-  if(!L.length){box.innerHTML='<p class="hint">Nenhuma OS pendente. Tudo recebido! 🎉</p>';return}
+function renderArec(){const box=$("#arecList");if(!box)return;const L=osAReceber(),RV=saidas.filter(x=>x.tipo==="receita"&&x.pago==="rec"&&!x.recEm).sort((a,b)=>(a.data||"").localeCompare(b.data||"")),rvT=r2(RV.reduce((t,x)=>t+(Number(x.valor)||0),0)),tot=r2(L.reduce((t,d)=>t+(d.total||0),0)+rvT);
+  $("#arecTot").textContent=L.length||RV.length?"R$ "+fmt(tot):"";
+  const rvH=RV.map(x=>'<div class="arec"><div class="ari"><b>➕ '+esc(x.desc||x.cat)+"</b><span>"+esc(x.cat)+" · "+br(x.data)+'</span></div><div class="arv">R$ '+fmt(x.valor)+'</div><div class="ara"><button class="btn ghost small" type="button" data-rvedit="'+x.id+'">Editar</button><button class="btn primary small" type="button" data-rvrec="'+x.id+'">✅ Recebi</button></div></div>').join("");
+  if(!L.length){box.innerHTML=rvH||'<p class="hint">Nada a receber. Tudo recebido! 🎉</p>';return}
   const seen=new Set(),dias=d=>Math.max(0,Math.round((new Date(today()+"T12:00:00")-new Date((d.data||today())+"T12:00:00"))/864e5)),dt=n=>'<span class="'+(n>30?"late":"")+'">há '+n+" dia"+(n===1?"":"s")+"</span>";
-  let h='<p class="hint">'+L.length+" OS sem pagamento, total <b>R$ "+fmt(tot)+"</b>. Quando receber, toque em <b>✅ Recebi</b>: a OS entra no financeiro no mês do pagamento.</p>";
+  let h='<p class="hint">'+L.length+" OS sem pagamento, total <b>R$ "+fmt(tot)+"</b>. A receita já está na DRE do mês do serviço. Quando receber, toque em <b>✅ Recebi</b>: o dinheiro entra no banco ou no caixa na data do pagamento.</p>";
   L.forEach(d=>{if(seen.has(d.id))return;const n=dias(d);
     if(uniActive(d)){const ms=uniMembers(d.uni.id);ms.forEach(x=>seen.add(x.id));const t=r2(ms.reduce((s,x)=>s+(x.total||0),0));
       h+='<div class="arec"><div class="ari"><b>'+esc(d.cliNome)+"</b><span>💰 Cobrança unificada · OS "+esc(uniJoin(uniNums(ms)))+" · </span>"+dt(n)+'</div><div class="arv">R$ '+fmt(t)+'</div><div class="ara"><button class="btn primary small" type="button" data-ar="uni" data-id="'+d.id+'">💰 Abrir cobrança</button></div></div>';return}
     seen.add(d.id);const s=osSit(d),sem=s!=="Pendente"&&s!=="Parcial";
     h+='<div class="arec"><div class="ari"><b>'+esc(d.cliNome)+"</b><span>OS Nº "+pad(d.num,4)+" · "+br(d.data)+" · </span>"+dt(n)+(sem?"<span> · sem situação marcada</span>":"")+'</div><div class="arv">R$ '+fmt(d.total)+'</div><div class="ara">'+
       '<button class="btn ghost small" type="button" data-ar="pdf" data-id="'+d.id+'">📄 PDF</button>'+(waNum(cliTelOf(d))?'<button class="btn wa small" type="button" data-ar="wa" data-id="'+d.id+'">💬 Cobrar no WhatsApp</button>':"")+
-      '<button class="btn primary small" type="button" data-ar="rec" data-id="'+d.id+'">✅ Recebi</button></div></div>'});
-  box.innerHTML=h}
+      '<button class="btn ghost small" type="button" data-ar="baixa" data-id="'+d.id+'">❌ Não vou receber</button><button class="btn primary small" type="button" data-ar="rec" data-id="'+d.id+'">✅ Recebi</button></div></div>'});
+  box.innerHTML=h+(rvH?'<h3 class="fint" style="margin-top:14px">➕ Outras receitas a receber</h3>'+rvH:"")}
+$("#arecList").addEventListener("click",e=>{const a=e.target.closest("[data-rvedit]"),r=e.target.closest("[data-rvrec]");if(a)openRv(saidas.find(x=>x.id===a.dataset.rvedit));if(r)openRvRec(saidas.find(x=>x.id===r.dataset.rvrec))});
 $("#arecList").addEventListener("click",async e=>{const b=e.target.closest("[data-ar]");if(!b)return;const d=docs.find(x=>x.id===b.dataset.id);if(!d)return;const a=b.dataset.ar;
   if(a==="rec")return rcOpen(d);
+  if(a==="baixa"){if(!(await ask("Não vai receber a OS Nº "+pad(d.num,4)+"?",d.cliNome+" · R$ "+fmt(d.total||0)+". O valor sai das contas a receber e vira Perda com clientes na DRE de "+ymLabel(ymNow()).toLowerCase()+". A receita do mês do serviço não muda.","Excluir do a receber")))return;
+    d.payload.baixa={data:today(),valor:r2(d.total||0)};d.status="Perda";d.atualizadoEm=Date.now();await DB.put("docs",d);await refresh();renderFin();toast("OS Nº "+pad(d.num,4)+" baixada como perda");return}
   if(a==="uni")return uniOpen(d.cli,"os",d.uni.id);
   if(a==="pdf"){b.disabled=true;try{await showDocPdf(d,null)}catch(err){console.error(err);toast("Erro ao gerar o PDF")}finally{b.disabled=false}return}
   if(a==="wa"){const n=waNum(cliTelOf(d));if(!n)return;const f=d.payload.f||{},pi=payInfo(f,d.total||0),pv=pi.mix?pi.pix:r2(d.total||0),code=pixCfg()&&pv>0&&(f.pgto==="Pix"||!f.pgto||pi.pix>0)?pixPayload(pv,"BOREALOS"+pad(d.num,4)):"";
@@ -5320,14 +5352,15 @@ let saiEdit=null,saiTipo="servico";
 const LIC={servico:"⛽",empresa:"🧾",mov:"↔"};
 let lancCat="";
 function renderLanc(r){const SM=((cfg.estq&&cfg.estq.sai)||[]).filter(a=>(a.motivo==="perda"||a.motivo==="uso")&&String(a.data||"").slice(0,7)===finYM).map(a=>({id:"sm_"+a.id,smId:a.id,tipo:"empresa",fonte:"boreal",pago:"",data:a.data,valor:r2(Number(a.custo)||0),cat:a.motivo==="perda"?"Perda de estoque":"Uso interno (estoque)",desc:"📤 "+(a.itens||[]).map(x=>fmtQ(x.qtd)+" "+x.nome).join(", "),sm:a}));
-  const L0=(r.L||[]).filter(x=>x.tipo!=="servico").concat(SM).sort((a,b)=>(a.data||"").localeCompare(b.data||""));
-  const cats={};L0.filter(x=>x.tipo!=="mov").forEach(x=>{cats[x.cat]=r2((cats[x.cat]||0)+x.valor)});const ck=Object.keys(cats).sort((a,b)=>cats[b]-cats[a]);if(lancCat&&!cats[lancCat])lancCat="";
+  const RVM=recMes(finYM).map(x=>Object.assign({},x,{rv:1}));
+  const L0=(r.L||[]).filter(x=>x.tipo!=="servico").concat(SM,RVM).sort((a,b)=>(a.data||"").localeCompare(b.data||""));
+  const cats={};L0.filter(x=>x.tipo!=="mov").forEach(x=>{const c=(x.rv?"➕ ":"")+x.cat;cats[c]=r2((cats[c]||0)+Number(x.valor))});const ck=Object.keys(cats).sort((a,b)=>cats[b]-cats[a]);if(lancCat&&!cats[lancCat])lancCat="";
   $("#lancCats").innerHTML=ck.length>1?'<div class="lcats">'+ck.map(c=>'<button type="button" data-lcat="'+esc(c)+'" aria-pressed="'+(lancCat===c)+'">'+esc(c)+" R$ "+fmt(cats[c])+"</button>").join("")+(lancCat?'<button type="button" data-lcat="">✕ Todas</button>':"")+"</div>":"";
-  const L=lancCat?L0.filter(x=>x.cat===lancCat):L0;const tot=r2(L.filter(x=>x.tipo!=="mov").reduce((t,x)=>t+x.valor,0));
+  const L=lancCat?L0.filter(x=>(x.rv?"➕ ":"")+x.cat===lancCat):L0;const tot=r2(L.filter(x=>x.tipo!=="mov").reduce((t,x)=>t+x.valor,0));
   $("#lancTitle").textContent="Lançamentos de "+MESES[+finYM.slice(5)-1].toLowerCase()+" de "+finYM.slice(0,4);
   $("#lancSum").textContent=(L.length?L.length+" lançamento"+(L.length>1?"s":"")+" · ":"")+"R$ "+fmt(tot);
   const osN=id=>{const d=docs.find(x=>x.id===id);return d?" · OS "+pad(d.num,4):""};
-  const rows=L.slice().reverse().map(x=>x.sm?'<div class="nrow"><div class="nic">📤</div><div class="ni"><b>'+esc(x.desc)+"</b><span>"+br(x.data)+" · "+esc(x.cat)+' · saída de material do estoque</span></div><div class="nv">R$ '+fmt(x.valor)+'</div><div class="na"><button class="btn line small" type="button" data-smopen="'+x.smId+'">Abrir</button></div></div>':'<div class="nrow"><div class="nic">'+LIC[x.tipo]+'</div><div class="ni"><b>'+esc(x.tipo==="mov"?(x.de==="din"?"Depósito de dinheiro vivo na conta":"Saque da conta"):(x.desc||x.cat))+"</b><span>"+br(x.data)+(x.tipo==="mov"?"":" · "+esc(x.cat)+osN(x.osId)+" · "+(x.pago==="din"?"dinheiro":"conta")+(x.fonte!=="boreal"?" · "+FONTE[x.fonte]:""))+'</span></div><div class="nv">R$ '+fmt(x.valor)+'</div><div class="na">'+(x.file?'<button class="btn ghost small" type="button" data-sver="'+x.id+'" aria-label="Ver foto da nota">📷</button>':"")+(linkOk(x.link)?'<a class="btn ghost small" target="_blank" rel="noopener" href="'+esc(x.link)+'" aria-label="Abrir link da nota">🔗</a>':"")+'<button class="btn line small" type="button" data-sedit="'+x.id+'">Editar</button></div></div>').join("");
+  const rows=L.slice().reverse().map(x=>x.rv?'<div class="nrow"><div class="nic" style="color:#0E6B3F">➕</div><div class="ni"><b style="color:#0E6B3F">'+esc(x.desc||x.cat)+"</b><span>"+br(x.data)+" · "+esc(x.cat)+" · "+(x.pago==="rec"?(x.recEm?"recebida em "+br(x.recEm):"⏳ a receber"):x.pago==="din"?"no caixa":"no banco")+'</span></div><div class="nv" style="color:#0E6B3F">+ R$ '+fmt(x.valor)+'</div><div class="na"><button class="btn line small" type="button" data-rvedit="'+x.id+'">Editar</button></div></div>':x.sm?'<div class="nrow"><div class="nic">📤</div><div class="ni"><b>'+esc(x.desc)+"</b><span>"+br(x.data)+" · "+esc(x.cat)+' · saída de material do estoque</span></div><div class="nv">R$ '+fmt(x.valor)+'</div><div class="na"><button class="btn line small" type="button" data-smopen="'+x.smId+'">Abrir</button></div></div>':'<div class="nrow"><div class="nic">'+LIC[x.tipo]+'</div><div class="ni"><b>'+esc(x.tipo==="mov"?(x.de==="din"?"Depósito de dinheiro vivo na conta":"Saque da conta"):(x.desc||x.cat))+"</b><span>"+br(x.data)+(x.tipo==="mov"?"":" · "+esc(x.cat)+osN(x.osId)+" · "+(x.pago==="din"?"dinheiro":"conta")+(x.fonte!=="boreal"?" · "+FONTE[x.fonte]:""))+'</span></div><div class="nv">R$ '+fmt(x.valor)+'</div><div class="na">'+(x.file?'<button class="btn ghost small" type="button" data-sver="'+x.id+'" aria-label="Ver foto da nota">📷</button>':"")+(linkOk(x.link)?'<a class="btn ghost small" target="_blank" rel="noopener" href="'+esc(x.link)+'" aria-label="Abrir link da nota">🔗</a>':"")+'<button class="btn line small" type="button" data-sedit="'+x.id+'">Editar</button></div></div>').join("");
   const auto=[];fixasMes(finYM).forEach(x=>{if(x.v)auto.push(["🔁 "+x.nome,x.v])});{const oD=mesVal("das",finYM),oP=mesVal("pro",finYM);if(oD)auto.push(["DAS (MEI)",oD]);if(oP)auto.push(["Pró-labore",oP])}if(r.nfEmp)auto.push(["🧾 Notas sem OS",r.nfEmp]);
   $("#lancList").innerHTML=(rows||'<p class="hint" style="margin:6px 0">Nenhum gasto lançado neste mês.</p>')+(auto.length?'<p class="hint" style="margin:10px 0 2px">Entram sozinhos: '+auto.map(a=>esc(a[0])+" R$ "+fmt(a[1])).join(" · ")+"</p>":"")}
 function osOpts(sel,cur){const ls=docs.filter(d=>d.type==="os").sort((a,b)=>String(((b.payload||{}).f||{}).data||b.data||"").localeCompare(String(((a.payload||{}).f||{}).data||a.data||""))).slice(0,60);if(cur&&!ls.some(d=>d.id===cur)){const c=docs.find(d=>d.id===cur);if(c)ls.push(c)}
@@ -5350,8 +5383,23 @@ function openSai(x,tipo,pre){x=x?lancN(x):null;saiEdit=x;saiFile=x&&x.file?x.fil
   $("#sPago").value=x?x.pago:"conta";$("#sFonte").value=x?x.fonte:(pre.fonte||"boreal");$("#sDesc").value=x?x.desc||"":"";$("#sLink").value=x?x.link||"":"";saiPreview();osOpts($("#sOs"),x?x.osId:(pre.osId||""));$("#sDel").hidden=!x;saiUI();openM("#mSai")}
 $("#sFonte").addEventListener("change",saiUI);
 $("#lEmp").onclick=()=>openSai(null,"empresa");
+let rvEdit=null,rvFile=null,rvRecX=null;
+function rvPrev(){const p=$("#rvPrev");$("#rvFileDel").hidden=!rvFile;p.innerHTML=!rvFile?"":rvFile.startsWith("data:application/pdf")?'<span class="sigok">📄 PDF anexado</span>':rvFile.startsWith("sb:")?'<span class="sigok">✓ Comprovante já salvo</span>':'<img alt="" src="'+rvFile+'" style="max-height:140px;border-radius:8px">'}
+function openRv(x){rvEdit=x||null;rvFile=x&&x.file||null;$("#rvT").textContent=x?"💰 Editar receita":"💰 Outra receita";$("#rvData").value=x?x.data:(finYM===ymNow()?today():finYM+"-01");$("#rvValor").value=x?fmt(x.valor):"";$("#rvCat").value=x?x.cat:"Serviço sem OS";
+  $("#rvPara").value=x?x.pago:"conta";$("#rvDesc").value=x?x.desc||"":"";$("#rvLink").value=x?x.link||"":"";$("#rvDel").hidden=!x;rvPrev();openM("#mRec2")}
+async function rvPick(inp){const f=inp.files&&inp.files[0];inp.value="";if(!f)return;try{if(f.type==="application/pdf"){if(f.size>8*1024*1024){toast("PDF muito grande (máx. 8 MB)");return}rvFile=await readAsData(f)}else rvFile=await imgToData(f,1800,0.8);rvPrev()}catch(_){toast("Não consegui abrir o arquivo")}}
+$("#rvCam").onchange=e=>rvPick(e.target);$("#rvFile").onchange=e=>rvPick(e.target);$("#rvFileDel").onclick=()=>{rvFile=null;rvPrev()};
+$("#rvValor").addEventListener("blur",e=>{if(e.target.value.trim())e.target.value=fmt(parseMoney(e.target.value))});
+$("#lRec").onclick=()=>openRv(null);
+$("#rvSave").onclick=async()=>{const v=parseMoney($("#rvValor").value),data=$("#rvData").value;if(!data){toast("Coloque a data");return}if(!(v>0)){toast("Coloque o valor");return}
+  const x=Object.assign({},rvEdit||{id:uid(),criadoEm:Date.now()},{tipo:"receita",data,valor:v,cat:$("#rvCat").value,pago:$("#rvPara").value,desc:$("#rvDesc").value.trim(),link:$("#rvLink").value.trim(),file:rvFile||"",atualizadoEm:Date.now()});
+  if(x.pago!=="rec"){delete x.recEm;delete x.recPara}await DB.put("saidas",x);saidas=await DB.all("saidas");closeM($("#mRec2"));renderFin();toast(x.pago==="rec"?"💰 Receita salva em A receber":"💰 Receita salva")};
+$("#rvDel").onclick=async()=>{if(!rvEdit)return;if(!(await ask("Excluir esta receita?",(rvEdit.desc||rvEdit.cat)+" · R$ "+fmt(rvEdit.valor),"Excluir")))return;await DB.del("saidas",rvEdit.id);saidas=await DB.all("saidas");closeM($("#mRec2"));renderFin();toast("Receita excluída")};
+function openRvRec(x){if(!x)return;rvRecX=x;$("#rvrH").textContent=(x.desc||x.cat)+" · R$ "+fmt(x.valor);$("#rvrData").value=today();$("#rvrPara").value="conta";openM("#mRvRec")}
+$("#rvrSave").onclick=async()=>{const x=rvRecX;if(!x)return;const d=$("#rvrData").value;if(!d){toast("Coloque a data");return}const y=Object.assign({},x,{recEm:d,recPara:$("#rvrPara").value,atualizadoEm:Date.now()});await DB.put("saidas",y);saidas=await DB.all("saidas");closeM($("#mRvRec"));renderFin();toast("✅ Receita recebida")};
 $("#lFix").onclick=()=>{$("#fixBox").open=true;$("#fixBox").scrollIntoView({behavior:"smooth",block:"center"});if(!finCfg().fixas.length)openFix(null)};
 $("#lancCats").addEventListener("click",e=>{const b=e.target.closest("[data-lcat]");if(!b)return;lancCat=b.dataset.lcat===lancCat?"":b.dataset.lcat;renderLanc(finMonth(finYM))});
+$("#lancList").addEventListener("click",e=>{const a=e.target.closest("[data-rvedit]");if(a){e.stopImmediatePropagation();openRv(saidas.find(x=>x.id===a.dataset.rvedit))}},true);
 $("#lancList").addEventListener("click",async e=>{const so=e.target.closest("[data-smopen]");if(so){const a=((cfg.estq&&cfg.estq.sai)||[]).find(x=>x.id===so.dataset.smopen);if(a&&a.itens&&a.itens[0]){showTab("bal");setTimeout(()=>openEstH(a.itens[0].nome),150)}return}const v=e.target.closest("[data-sver]");if(v){const x=saidas.find(y=>y.id===v.dataset.sver);if(x){v.disabled=true;try{await verNota(Object.assign(x,{fornecedor:x.desc||x.cat,obs:x.cat}),"saidas")}finally{v.disabled=false}}return}
   const b=e.target.closest("[data-sedit]");if(!b)return;const x=saidas.find(y=>y.id===b.dataset.sedit);if(!x)return;(x.tipo==="mov"?openMov(x):openSai(x))});
 $("#sValor").addEventListener("blur",e=>{if(e.target.value.trim())e.target.value=fmt(parseMoney(e.target.value))});
@@ -5594,7 +5642,7 @@ function renderPainel(){try{renderPnMaq()}catch(e){console.warn(e)}const cur=ymN
   $("#pnChart").innerHTML='<svg viewBox="0 0 '+W+" "+H+'" style="width:100%;height:auto;display:block" role="img" aria-label="Faturamento dos últimos 12 meses">'+fm.map((r,i)=>{const h=Math.round((r.bruto/max)*(H-60)),x=i*bw+8,y=H-28-h,isC=months[i]===cur;
     return'<rect x="'+x+'" y="'+y+'" width="'+(bw-16)+'" height="'+Math.max(h,1)+'" rx="5" fill="'+(isC?"#4C9BFF":"#1C6FE0")+'"></rect>'+(r.bruto?'<text x="'+(x+(bw-16)/2)+'" y="'+(y-6)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#0B1B33">'+k(r.bruto)+"</text>":"")+
     '<text x="'+(x+(bw-16)/2)+'" y="'+(H-10)+'" text-anchor="middle" font-size="11" fill="#5E6E7F">'+ab[+months[i].slice(5)-1]+"</text>"}).join("")+"</svg>";
-  const osL=docs.filter(d=>osPago(d)&&osYM(d)>=months[0]);const sc={};osL.forEach(d=>((d.payload||{}).svc||[]).forEach(s=>sc[s]=(sc[s]||0)+1));const sl=Object.entries(sc).sort((a,b)=>b[1]-a[1]);const sm=sl.length?sl[0][1]:1;
+  const osL=docs.filter(d=>d.type==="os"&&d.payload&&osCompYM(d)>=months[0]);const sc={};osL.forEach(d=>((d.payload||{}).svc||[]).forEach(s=>sc[s]=(sc[s]||0)+1));const sl=Object.entries(sc).sort((a,b)=>b[1]-a[1]);const sm=sl.length?sl[0][1]:1;
   $("#pnSvc").innerHTML=sl.length?sl.map(([s,n])=>'<div class="hbar"><span>'+esc(s)+'</span><i style="width:'+Math.max(4,n/sm*45)+'%"></i><b>'+n+"</b></div>").join(""):'<p class="hint">Ainda sem OS concluídas.</p>';
   const cl={};osL.forEach(d=>{const o=finOS(d),key=d.cli||norm(o.cliente);cl[key]=cl[key]||{nome:o.cliente,tot:0,n:0};cl[key].tot+=o.bruto;cl[key].n++});
   const cs=Object.values(cl).sort((a,b)=>b.tot-a.tot).slice(0,8);
@@ -5618,7 +5666,7 @@ $("#teamList").addEventListener("click",async e=>{const b=e.target.closest("[dat
 /* ============================================================
    NUVEM (Supabase): login + sincronização
    ============================================================ */
-const APP_VERSION="Versão 60 · 01/12/2026 · Lista de OS, materiais ligados ao estoque e bens a partir de R$ 500";
+const APP_VERSION="Versão 62 · 01/12/2026 · Outras receitas";
 const SB_URL="https://xipiemiyvrwfxosbfpvl.supabase.co",SB_KEY="sb_publishable_RtUvyM---ErVKDlMnonTVg_AEy9yL5I";
 let sb=null,appStarted=false;
 function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+s.length.toString(36)}
