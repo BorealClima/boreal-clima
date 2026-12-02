@@ -512,7 +512,7 @@ body.func .adm{display:none!important}
 
   <section class="card">
     <h2><span class="n">5</span>Serviços, peças e materiais<span class="right hbtns"><button class="btn ghost small addServ" type="button">+ Serviço</button><button class="btn ghost small addMat" type="button">+ Item</button></span></h2>
-    <p class="hint">Use <b>+ Serviço</b> para escolher um serviço da sua tabela (o valor entra como está, sem os 20%). Use <b>+ Item</b> para materiais e peças (entram com a margem) e <b>+ Grupo</b> para um kit inteiro de uma vez.</p>
+    <p class="hint">Use <b>+ Serviço</b> para escolher um serviço da sua tabela (o valor entra como está). Use <b>+ Item</b> para materiais e peças extras que o cliente paga: do estoque o preço entra sozinho; comprado na hora, digite o custo e o app soma a margem.</p>
     <div class="matList"></div>
     <div class="mtot"><span class="matTotL">Total de materiais</span><b class="matTotal">R$ 0,00</b></div>
   </section>
@@ -624,7 +624,7 @@ body.func .adm{display:none!important}
 
   <section class="card">
     <h2><span class="n">7</span>Serviços, peças e materiais<span class="right hbtns"><button class="btn ghost small addServ" type="button">+ Serviço</button><button class="btn ghost small addMat" type="button">+ Item</button></span></h2>
-    <p class="hint">Use <b>+ Serviço</b> para escolher um serviço da sua tabela (o valor entra como está, sem os 20%). Use <b>+ Item</b> para materiais e peças (entram com a margem) e <b>+ Grupo</b> para um kit inteiro de uma vez.</p>
+    <p class="hint">Use <b>+ Serviço</b> para escolher um serviço da sua tabela (o valor entra como está). Use <b>+ Item</b> para materiais e peças extras que o cliente paga: do estoque o preço entra sozinho; comprado na hora, digite o custo e o app soma a margem.</p>
     <div class="matList"></div>
     <div class="mtot"><span class="matTotL">Total de materiais</span><b class="matTotal">R$ 0,00</b></div>
   </section>
@@ -3477,7 +3477,7 @@ function FormCtl(type){
   }
   function syncNum(){if(!st.numFixed){const n=nextFree();if(n!==st.num){st.num=n;writeDraft()}}refreshTexts()}
   function onShow(){Object.values(pads).forEach(p=>p.setup());syncNum();updateProg()}
-  const api={syncNum,type,st,pads,fresh,newDoc,applyData,generate,hasUnsaved,numStr,refreshTexts,updateProg,onShow,clientMatch,flush,setField,recalc,addGroup,matCount:()=>getMats().length,consGet,consSet,matsNow:()=>getMats()};
+  const api={syncNum,type,st,pads,fresh,newDoc,applyData,generate,hasUnsaved,numStr,refreshTexts,updateProg,onShow,clientMatch,flush,setField,recalc,addGroup,matCount:()=>getMats().length,consGet,consSet,svcSync:()=>svcConsSync(),matsNow:()=>getMats()};
   return api;
 }
 
@@ -3951,6 +3951,7 @@ async function convertToOS(orc,ag){
   const f={};CLI_KEYS.forEach(k=>{if(pf[k])f[k]=pf[k]});f.cliAnt="Sim";if(pf.valor)f.valor=fmt(parseMoney(pf.valor));if(pf.garantia)f.garantia=pf.garantia;if(pf.tecnico)f.tecnico=pf.tecnico;if(ag&&ag.hora)f.hIni=ag.hora;if(pf.indPor)f.indPor=pf.indPor;
   const mats=(P.mats||[]).map(m=>({nome:m.nome,qtd:m.qtd,preco:typeof m.preco==="number"?m.preco:parseMoney(m.preco),custo:m.custo,tipo:m.tipo}));
   o.fresh({f,eq:(P.eq||[]).map(e=>Object.assign({},e)),svc:(P.svc||[]).slice(),mats,refOrc:orc.num,refOrcId:orc.id,refAg:ag?ag.id:null,contrato:ag&&ag.contratoId?((contratos.find(x=>x.id===ag.contratoId)||{}).nome||ag.ctNome||"Contrato"):null,num:orc.num,numFixed:true,sigTec:cfg.sig||P.sigTec||""});
+  try{o.svcSync()}catch(_){}
   orc.status="aprovado";orc.osNum=o.st.num;orc.atualizadoEm=Date.now();await DB.put("docs",orc);await refresh();
   showTab("os");const nm=o.matCount();toast("Orçamento Nº "+pad(orc.num,4)+" virou a OS Nº "+o.numStr()+": "+nm+" ite"+(nm===1?"m":"ns")+" de material, total R$ "+fmt(o.recalc()));
 }
@@ -5808,7 +5809,7 @@ $("#teamList").addEventListener("click",async e=>{const b=e.target.closest("[dat
 /* ============================================================
    NUVEM (Supabase): login + sincronização
    ============================================================ */
-const APP_VERSION="Versão 68 · 02/12/2026 · Correções na DRE, rendimento, notas e limite do MEI";
+const APP_VERSION="Versão 69 · 02/12/2026 · OS vinda do orçamento já traz os materiais do serviço";
 const SB_URL="https://xipiemiyvrwfxosbfpvl.supabase.co",SB_KEY="sb_publishable_RtUvyM---ErVKDlMnonTVg_AEy9yL5I";
 let sb=null,appStarted=false;
 function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+s.length.toString(36)}
