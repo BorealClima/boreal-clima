@@ -3168,7 +3168,7 @@ $("#sigCfgClear").onclick=()=>cfgPad.clear();
    ============================================================ */
 function FormCtl(type){
   const root=$("#pg-"+type),q=s=>root.querySelector(s),qq=s=>Array.from(root.querySelectorAll(s));
-  const isOS=type==="os";
+  const isOS=type==="os",stkOn=type==="os"||type==="orc";
   const st={refAg:null,contrato:null,sigCliEm:null,docId:null,num:1,numFixed:false,refOrc:null,refOrcId:null,services:new Set(),checks:{},photos:{antes:[],depois:[]},assinadoEm:null,criadoEm:null,dirty:false};
   const pads={};qq("canvas[data-pad]").forEach(c=>{pads[c.dataset.pad]=Pad(c);c.addEventListener("signed",saveDraft)});
   qq("[data-clear]").forEach(b=>b.onclick=()=>pads[b.dataset.clear].clear());
@@ -3201,7 +3201,7 @@ function FormCtl(type){
       q(".matList").appendChild(el);recalc();return el}
     function pick(m){if(m._est){nome.value=m.nome;sug.classList.remove("open");if(el._stk)el._stk();recalc();saveDraft();qtd.focus();qtd.select&&qtd.select();return}
       const c=matCusto(m),v=matVenda(m);nome.value=m.nome;preco.value=v?fmt(v):"";if(!isFunc())el.dataset.custo=c;else delete el.dataset.custo;sug.classList.remove("open");if(el._stk)el._stk();recalc();saveDraft();qtd.focus();qtd.select&&qtd.select()}
-    function showSug(){const n=norm(nome.value);const mg=1+margem()/100;const SL=isOS?Object.values(estqInfoAll()).filter(e=>e.avg>0&&e.qtd>0.004&&(!n||norm(e.nome).includes(n))).map(e=>({nome:e.nome,_est:e})):[];
+    function showSug(){const n=norm(nome.value);const mg=1+margem()/100;const SL=stkOn?Object.values(estqInfoAll()).filter(e=>e.avg>0&&e.qtd>0.004&&(!n||norm(e.nome).includes(n))).map(e=>({nome:e.nome,_est:e})):[];
       const list=SL.concat((cfg.materiais||[]).filter(m=>(!n||norm(m.nome).includes(n))&&!SL.some(x=>norm(x.nome)===norm(m.nome)))).slice(0,8);
       if(!list.length||(list.length===1&&norm(list[0].nome)===n)){sug.classList.remove("open");return}
       sug.innerHTML="";list.forEach(m=>{const b=document.createElement("button");b.type="button";b.innerHTML=m._est?esc(m.nome)+"<span>📦 tem "+fmtQ(m._est.qtd)+" · R$ "+fmt(r2(m._est.avg*mg))+"</span>":esc(m.nome)+"<span>"+(matVenda(m)?"R$ "+fmt(matVenda(m)):"sem preço")+"</span>";
@@ -3212,12 +3212,12 @@ function FormCtl(type){
     qtd.addEventListener("input",recalc);preco.addEventListener("input",recalc);
     preco.addEventListener("blur",()=>{if(preco.value.trim()){preco.value=fmt(parseMoney(preco.value));saveDraft()}});
     el.querySelector(".mrm").onclick=()=>{if(qq(".mrow:not(.serv)").length<=1&&!qq(".mrow.serv").length){nome.value="";qtd.value="1";preco.value="";delete el.dataset.custo;if(el._stk)el._stk()}else el.remove();recalc();saveDraft()};
-    if(isOS){const mg=()=>1+margem()/100,hint=document.createElement("small");hint.className="mhint";el.appendChild(hint);
+    if(stkOn){const mg=()=>1+margem()/100,hint=document.createElement("small");hint.className="mhint";el.appendChild(hint);
       const stk=init=>{const e=estqInfoAll()[norm(nome.value)],tem=e&&e.avg>0&&e.qtd>0.004;if(!tem&&el.dataset.orig==="est")delete el.dataset.orig;const ok=tem&&el.dataset.orig!=="comp";
         if(ok){if(!init||preco.readOnly===false&&el.dataset.wasComp)preco.value=fmt(r2(e.avg*mg()));delete el.dataset.wasComp;preco.readOnly=true;el.dataset.custo=r2(e.avg);el.dataset.est="1";el.dataset.orig="est";hint.className="mhint est";
-          hint.innerHTML="📦 do estoque · tem "+fmtQ(e.qtd)+(isFunc()?"":" · custo R$ "+fmt(e.avg))+'<span class="origsw"><button type="button" data-og="est" aria-pressed="true">📦 Estoque</button><button type="button" data-og="comp" aria-pressed="false">🛒 Comprei</button></span>'}
+          hint.innerHTML="📦 do estoque · tem "+fmtQ(e.qtd)+(isFunc()?"":" · custo R$ "+fmt(e.avg))+'<span class="origsw"><button type="button" data-og="est" aria-pressed="true">📦 Estoque</button><button type="button" data-og="comp" aria-pressed="false">🛒 '+(isOS?"Comprei":"Comprar")+'</button></span>'}
         else{if(preco.readOnly&&tem){el.dataset.wasComp="1";preco.value="";delete el.dataset.custo}preco.readOnly=false;delete el.dataset.est;el.dataset.orig=nome.value.trim()?"comp":"";hint.className="mhint";
-          hint.innerHTML=nome.value.trim()?("🛒 Comprei para esta OS: "+(isFunc()?"digite o valor de custo":"digite o custo, o app soma "+margem()+"%"+(el.dataset.custo?" · custo R$ "+fmt(Number(el.dataset.custo)):""))+(tem?'<span class="origsw"><button type="button" data-og="est" aria-pressed="false">📦 Estoque</button><button type="button" data-og="comp" aria-pressed="true">🛒 Comprei</button></span>':"")):""}};
+          hint.innerHTML=nome.value.trim()?((isOS?"🛒 Comprei para esta OS: ":"🛒 Vou comprar: ")+(isFunc()?"digite o valor de custo":"digite o custo, o app soma "+margem()+"%"+(el.dataset.custo?" · custo R$ "+fmt(Number(el.dataset.custo)):""))+(tem?'<span class="origsw"><button type="button" data-og="est" aria-pressed="false">📦 Estoque</button><button type="button" data-og="comp" aria-pressed="true">🛒 '+(isOS?"Comprei":"Comprar")+'</button></span>':"")):""}};
       hint.addEventListener("click",ev=>{const b=ev.target.closest("[data-og]");if(!b)return;el.dataset.orig=b.dataset.og;if(b.dataset.og==="est")el.dataset.wasComp="1";stk();recalc();saveDraft();if(b.dataset.og==="comp")preco.focus()});
       el._stk=stk;nome.addEventListener("input",()=>stk());nome.addEventListener("blur",()=>setTimeout(()=>{stk();recalc()},0));
       preco.addEventListener("focus",()=>{if(preco.readOnly||isFunc())return;if(el.dataset.custo!=null&&el.dataset.custo!==""&&preco.value.trim())preco.value=fmt(Number(el.dataset.custo))});
@@ -5809,7 +5809,7 @@ $("#teamList").addEventListener("click",async e=>{const b=e.target.closest("[dat
 /* ============================================================
    NUVEM (Supabase): login + sincronização
    ============================================================ */
-const APP_VERSION="Versão 69 · 02/12/2026 · OS vinda do orçamento já traz os materiais do serviço";
+const APP_VERSION="Versão 70 · 07/12/2026 · Orçamento com materiais ligados ao estoque";
 const SB_URL="https://xipiemiyvrwfxosbfpvl.supabase.co",SB_KEY="sb_publishable_RtUvyM---ErVKDlMnonTVg_AEy9yL5I";
 let sb=null,appStarted=false;
 function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+s.length.toString(36)}
